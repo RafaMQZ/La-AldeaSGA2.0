@@ -1,0 +1,2244 @@
+<div class="d-flex flex-column vh-100 bg-dark text-light overflow-hidden">
+
+  <!-- ===================================================================== -->
+  <!-- BARRA SUPERIOR DE NAVEGACIÓN                                          -->
+  <!-- ===================================================================== -->
+  <nav class="navbar navbar-dark bg-black border-bottom border-secondary px-3 py-2 shrink-0">
+    <div class="container-fluid p-0 d-flex flex-wrap align-items-center justify-content-between gap-2">
+
+      <!-- Marca y Menú Principal -->
+      <div class="d-flex align-items-center gap-3 flex-wrap">
+        <span class="navbar-brand d-flex align-items-center gap-2 m-0 fs-6 fw-bold text-success">
+          <i class="bi bi-droplet-half fs-5"></i>
+          <span>Rancho La Aldea</span>
+        </span>
+
+        <!-- Navegación por Módulos -->
+        <div class="nav nav-pills gap-1 flex-wrap">
+          <button
+            type="button"
+            class="btn btn-sm d-flex align-items-center gap-1"
+            [ngClass]="moduloActual === 'MAPA_RIEGO' ? 'btn-success fw-bold' : 'btn-outline-secondary text-light border-0'"
+            (click)="cambiarModulo('MAPA_RIEGO')">
+            <i class="bi bi-map-fill"></i>
+            <span>Mapa de Riego</span>
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-sm d-flex align-items-center gap-1"
+            [ngClass]="moduloActual === 'ACTIVIDADES' ? 'btn-success fw-bold' : 'btn-outline-secondary text-light border-0'"
+            (click)="cambiarModulo('ACTIVIDADES')">
+            <i class="bi bi-check2-square"></i>
+            <span>Actividades</span>
+            @if (colaActividadesOffline.length > 0) {
+              <span class="badge rounded-pill bg-warning text-dark">{{ colaActividadesOffline.length }}</span>
+            }
+          </button>
+
+          @if (esAdmin) {
+            <button
+              type="button"
+              class="btn btn-sm d-flex align-items-center gap-1"
+              [ngClass]="moduloActual === 'PARCELAS' ? 'btn-success fw-bold' : 'btn-outline-secondary text-light border-0'"
+              (click)="cambiarModulo('PARCELAS')">
+              <i class="bi bi-grid-1x2-fill"></i>
+              <span>Parcelas y Cultivos</span>
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-sm d-flex align-items-center gap-1"
+              [ngClass]="moduloActual === 'COMPRAS' ? 'btn-success fw-bold' : 'btn-outline-secondary text-light border-0'"
+              (click)="cambiarModulo('COMPRAS')">
+              <i class="bi bi-bag-check-fill"></i>
+              <span>Compras</span>
+              @if (comprasPendientesCount > 0) {
+                <span class="badge rounded-pill bg-danger">{{ comprasPendientesCount }}</span>
+              }
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-sm d-flex align-items-center gap-1"
+              [ngClass]="moduloActual === 'VENTAS_DEUDAS' ? 'btn-success fw-bold' : 'btn-outline-secondary text-light border-0'"
+              (click)="cambiarModulo('VENTAS_DEUDAS')">
+              <i class="bi bi-cash-coin"></i>
+              <span>Ventas y Cobranza</span>
+              @if (deudasClientes.length > 0) {
+                <span class="badge rounded-pill bg-warning text-dark">{{ deudasClientes.length }}</span>
+              }
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-sm d-flex align-items-center gap-1"
+              [ngClass]="moduloActual === 'TRANSACCIONES' ? 'btn-success fw-bold' : 'btn-outline-secondary text-light border-0'"
+              (click)="cambiarModulo('TRANSACCIONES')">
+              <i class="bi bi-bar-chart-line-fill"></i>
+              <span>Movimientos</span>
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-sm d-flex align-items-center gap-1"
+              [ngClass]="moduloActual === 'PRECIOS' ? 'btn-success fw-bold' : 'btn-outline-secondary text-light border-0'"
+              (click)="cambiarModulo('PRECIOS')">
+              <i class="bi bi-graph-up-arrow"></i>
+              <span>Comparador de Precios</span>
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-sm d-flex align-items-center gap-1"
+              [ngClass]="moduloActual === 'USUARIOS' ? 'btn-success fw-bold' : 'btn-outline-secondary text-light border-0'"
+              (click)="cambiarModulo('USUARIOS')">
+              <i class="bi bi-people-fill"></i>
+              <span>Usuarios</span>
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Estado de Red, Alertas y Perfil de Usuario -->
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+
+        <!-- Estado de Conexión -->
+        <button
+          type="button"
+          class="btn btn-sm d-flex align-items-center gap-1"
+          [ngClass]="estaEnLinea ? 'btn-outline-success' : 'btn-warning text-dark fw-bold'"
+          (click)="toggleModoOffline()"
+          title="Cambiar entre modo En Línea y modo Sin Internet">
+          <i class="bi" [ngClass]="estaEnLinea ? 'bi-wifi' : 'bi-wifi-off'"></i>
+          <span>{{ estaEnLinea ? 'Conectado' : 'Modo Sin Internet' }}</span>
+          @if (totalPendientesOffline > 0) {
+            <span class="badge bg-danger text-white ms-1">{{ totalPendientesOffline }} por enviar</span>
+          }
+        </button>
+
+        <!-- Campana de Avisos -->
+        @if (esAdmin) {
+          <button
+            type="button"
+            class="btn btn-sm btn-outline-light position-relative"
+            (click)="mostrarModalNotificaciones = true"
+            title="Avisos y notificaciones del sistema">
+            <i class="bi bi-bell-fill"></i>
+            @if (notificacionesNoLeidas > 0) {
+              <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                {{ notificacionesNoLeidas }}
+              </span>
+            }
+          </button>
+        }
+
+        <!-- Selector de Usuario y Acceso -->
+        <div class="d-flex align-items-center gap-1 bg-dark border border-secondary rounded px-2 py-1">
+          <i class="bi bi-person-circle text-success"></i>
+          <select
+            class="form-select form-select-sm bg-dark text-light border-0 py-0 ps-1 pe-4"
+            style="width: auto; font-size: 0.8rem;"
+            [ngModel]="usuarioActual.id"
+            (ngModelChange)="cambiarUsuarioRapido($event)">
+            @for (u of usuarios; track u.id) {
+              <option [value]="u.id">{{ u.nombre_completo }} — {{ u.rol === 'ADMINISTRADOR' ? 'Admin' : 'Trabajador' }}</option>
+            }
+          </select>
+          <button
+            type="button"
+            class="btn btn-sm btn-outline-secondary text-light py-0 px-2"
+            (click)="abrirModalLogin()"
+            title="Cambiar cuenta con usuario y contraseña">
+            <i class="bi bi-box-arrow-in-right"></i>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </nav>
+
+  <!-- Notificación Flotante de Retroalimentación -->
+  @if (mensajeGlobal) {
+    <div
+      class="alert m-0 py-2 px-3 rounded-0 border-0 d-flex align-items-center justify-content-between shrink-0"
+      [ngClass]="tipoMensajeGlobal === 'error' ? 'alert-danger bg-danger text-white' : tipoMensajeGlobal === 'warning' ? 'alert-warning bg-warning text-dark' : 'alert-success bg-success text-white'">
+      <div class="d-flex align-items-center gap-2 small fw-semibold">
+        <i class="bi" [ngClass]="tipoMensajeGlobal === 'error' ? 'bi-exclamation-triangle-fill' : 'bi-check-circle-fill'"></i>
+        <span>{{ mensajeGlobal }}</span>
+      </div>
+      <button type="button" class="btn-close btn-close-white btn-sm" (click)="mensajeGlobal = ''"></button>
+    </div>
+  }
+
+  <!-- ===================================================================== -->
+  <!-- 1. MÓDULO DE MAPA DE RIEGO E INFRAESTRUCTURA                          -->
+  <!-- ===================================================================== -->
+  <div class="d-flex flex-column flex-grow-1 overflow-hidden" [class.d-none]="moduloActual !== 'MAPA_RIEGO'">
+
+    <!-- Barra de Acciones del Mapa -->
+    <div class="bg-dark border-bottom border-secondary px-3 py-2 d-flex flex-wrap align-items-center justify-content-between gap-2 shrink-0">
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <button (click)="abrirModalRiego()" class="btn btn-success btn-sm fw-bold d-flex align-items-center gap-1">
+          <i class="bi bi-signpost-split-fill"></i>
+          <span>Calcular Ruta de Riego</span>
+        </button>
+
+        <button
+          (click)="togglePanelHistorialRiego()"
+          class="btn btn-sm d-flex align-items-center gap-1"
+          [ngClass]="mostrarHistorialRiego ? 'btn-warning text-dark fw-bold' : 'btn-outline-warning'">
+          <i class="bi bi-clock-history"></i>
+          <span>Bitácora de Llaves ({{ historialRiego.length }})</span>
+        </button>
+
+        @if (caminoActivoIds.size > 0) {
+          <button
+            (click)="mostrarPanel = !mostrarPanel"
+            class="btn btn-sm"
+            [ngClass]="mostrarPanel ? 'btn-info text-dark fw-bold' : 'btn-outline-info'">
+            <i class="bi bi-list-ol"></i> Ver Pasos de Apertura
+          </button>
+        }
+
+        <span class="badge bg-black border border-secondary text-secondary fw-normal py-1 px-2 d-none d-xl-inline-block">
+          <i class="bi bi-info-circle text-info me-1"></i>
+          {{ obtenerAyudaModoActual() }}
+        </span>
+      </div>
+
+      <!-- Herramientas de Diseño del Mapa (Solo Administrador) -->
+      @if (esAdmin) {
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <div class="btn-group btn-group-sm flex-wrap" role="group">
+            <button
+              type="button"
+              class="btn"
+              [ngClass]="modoActual === 'VER_Y_MOVER' ? 'btn-light text-dark fw-bold' : 'btn-outline-secondary text-light'"
+              (click)="cambiarModoMapa('VER_Y_MOVER')">
+              <i class="bi bi-hand-index-thumb"></i> Seleccionar / Mover Mapa
+            </button>
+            <button
+              type="button"
+              class="btn"
+              [ngClass]="modoActual === 'MOVER_ELEMENTO' ? 'btn-light text-dark fw-bold' : 'btn-outline-secondary text-light'"
+              (click)="cambiarModoMapa('MOVER_ELEMENTO')">
+              <i class="bi bi-arrows-move"></i> Mover Ubicación
+            </button>
+            <button
+              type="button"
+              class="btn"
+              [ngClass]="modoActual === 'AGREGAR_POZO' ? 'btn-primary fw-bold' : 'btn-outline-secondary text-light'"
+              (click)="cambiarModoMapa('AGREGAR_POZO')">
+              <i class="bi bi-droplet-fill"></i> + Pozo
+            </button>
+            <button
+              type="button"
+              class="btn"
+              [ngClass]="modoActual === 'AGREGAR_VALVULA' ? 'btn-warning text-dark fw-bold' : 'btn-outline-secondary text-light'"
+              (click)="cambiarModoMapa('AGREGAR_VALVULA')">
+              <i class="bi bi-record-circle"></i> + Llave
+            </button>
+            <button
+              type="button"
+              class="btn"
+              [ngClass]="modoActual === 'AGREGAR_SECTOR' ? 'btn-success fw-bold' : 'btn-outline-secondary text-light'"
+              (click)="cambiarModoMapa('AGREGAR_SECTOR')">
+              <i class="bi bi-grid-fill"></i> + Sector
+            </button>
+            <button
+              type="button"
+              class="btn"
+              [ngClass]="modoActual === 'CONECTAR_TUBO' ? 'btn-info text-dark fw-bold' : 'btn-outline-secondary text-light'"
+              (click)="cambiarModoMapa('CONECTAR_TUBO')">
+              <i class="bi bi-bezier"></i> Unir con Tubería
+            </button>
+            <button
+              type="button"
+              class="btn"
+              [ngClass]="modoActual === 'AGREGAR_VERTICE' ? 'btn-danger fw-bold' : 'btn-outline-secondary text-light'"
+              (click)="cambiarModoMapa('AGREGAR_VERTICE')">
+              <i class="bi bi-node-plus"></i> Curvar Tubería
+            </button>
+          </div>
+
+          <button
+            (click)="deshacer()"
+            [disabled]="historial.length === 0"
+            class="btn btn-outline-warning btn-sm"
+            title="Deshacer último cambio en el mapa">
+            <i class="bi bi-arrow-counterclockwise"></i>
+          </button>
+
+          <button (click)="guardarEnServidor()" class="btn btn-info btn-sm fw-bold text-dark">
+            <i class="bi bi-floppy-fill"></i> Guardar Mapa
+          </button>
+        </div>
+      }
+    </div>
+
+    <!-- Contenedor Principal del Mapa (los paneles laterales se superponen sin comprimir ni deformar el canvas) -->
+    <main class=" position-relative flex-grow-1 overflow-hidden bg-black">
+      <div #container class="w-100 h-100 position-relative overflow-hidden">
+        <canvas #mapCanvas
+          (mousedown)="onMouseDown($event)"
+          (mousemove)="onMouseMove($event)"
+          (mouseup)="onMouseUp()"
+          (wheel)="onWheel($event)"
+          (touchstart)="onTouchStart($event)"
+          (touchmove)="onTouchMove($event)"
+          (touchend)="onTouchEnd()"
+          class="d-block"
+          style="cursor: grab;">
+        </canvas>
+
+        <!-- Controles de Zoom y Centrado Rápido -->
+        <div class="position-absolute top-0 start-0 m-3 d-flex flex-column gap-1" style="z-index: 5;">
+          <button type="button" class="btn btn-dark btn-sm border-secondary shadow" (click)="hacerZoom(1.2)" title="Acercar">
+            <i class="bi bi-plus-lg"></i>
+          </button>
+          <button type="button" class="btn btn-dark btn-sm border-secondary shadow" (click)="hacerZoom(0.85)" title="Alejar">
+            <i class="bi bi-dash-lg"></i>
+          </button>
+          <button type="button" class="btn btn-dark btn-sm border-secondary shadow" (click)="centrarMapa()" title="Restablecer vista">
+            <i class="bi bi-fullscreen"></i>
+          </button>
+        </div>
+
+        <!-- Leyenda Compacta -->
+        <div class="position-absolute bottom-0 start-0 m-3 p-2 bg-black bg-opacity-75 border border-secondary rounded shadow-sm" style="z-index: 5;">
+          <div class="d-flex flex-wrap align-items-center gap-3" style="font-size: 0.76rem;">
+            <span><span class="badge rounded-circle bg-primary p-1 me-1"> </span>Pozo</span>
+            <span><span class="badge rounded-circle bg-success p-1 me-1"> </span>Llave Abierta</span>
+            <span><span class="badge rounded-circle bg-warning p-1 me-1"> </span>Llave Cerrada</span>
+            <span><span class="badge rounded-circle bg-danger p-1 me-1"> </span>Averiado</span>
+            <span><span class="badge rounded-circle p-1 me-1" style="background:#0d9488;"> </span>Sector de Riego</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel Flotante Derecho: Guía Paso a Paso de Apertura de Llaves -->
+      @if (mostrarPanel) {
+        <aside
+          class="position-absolute top-0 end-0 h-100 bg-dark bg-opacity-95 border-start border-secondary p-3 d-flex flex-column justify-content-between overflow-y-auto shadow-lg"
+          style="width: 350px; max-width: 90vw; z-index: 20;">
+          <div>
+            <div class="d-flex align-items-center justify-content-between pb-2 border-bottom border-secondary mb-3">
+              <div>
+                <h6 class="m-0 fw-bold text-success">
+                  <i class="bi bi-compass-fill"></i> Guía de Riego Paso a Paso
+                </h6>
+                <small class="text-secondary">{{ rutaDescripcion }}</small>
+              </div>
+              <button type="button" class="btn-close btn-close-white" (click)="mostrarPanel = false"></button>
+            </div>
+
+            <!-- Orden secuencial de llaves a abrir -->
+            <div class="card bg-black border-success mb-3">
+              <div class="card-body p-2">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                  <span class="fw-bold text-success small">
+                    <i class="bi bi-check-circle-fill"></i> LLAVES A ABRIR EN ORDEN:
+                  </span>
+                  @if (valvulasAbrir.length > 0) {
+                    <button
+                      type="button"
+                      class="btn btn-success btn-sm py-0 px-2"
+                      style="font-size: 0.72rem;"
+                      (click)="aplicarAperturaEnOrdenRuta()">
+                      Abrir todas
+                    </button>
+                  }
+                </div>
+
+                <div class="d-flex flex-column gap-2">
+                  @for (v of valvulasAbrir; track v.id; let idx = $index) {
+                    <div class="p-2 rounded bg-dark border border-secondary d-flex align-items-center justify-content-between">
+                      <div>
+                        <span class="badge bg-success me-1">Paso {{ idx + 1 }}</span>
+                        <strong class="small text-light">{{ v.codigoEtiqueta }}</strong>
+                        <div class="mt-1">
+                          <span
+                            class="badge"
+                            [ngClass]="v.estadoValvula === 'ABIERTA' ? 'bg-success' : 'bg-warning text-dark'">
+                            {{ v.estadoValvula === 'ABIERTA' ? 'Abierta' : 'Cerrada' }}
+                          </span>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        class="btn btn-sm"
+                        [ngClass]="v.estadoValvula === 'ABIERTA' ? 'btn-outline-secondary' : 'btn-success'"
+                        (click)="cambiarAperturaValvula(v, v.estadoValvula === 'ABIERTA' ? 'CERRADA' : 'ABIERTA', 'Apertura en ruta paso ' + (idx + 1))">
+                        {{ v.estadoValvula === 'ABIERTA' ? 'Abierta' : 'Abrir' }}
+                      </button>
+                    </div>
+                  } @empty {
+                    <div class="text-secondary small ps-1">Paso directo sin llaves intermedias.</div>
+                  }
+                </div>
+              </div>
+            </div>
+
+            <!-- Llaves laterales a mantener cerradas -->
+            <div class="card bg-black border-danger mb-3">
+              <div class="card-body p-2">
+                <div class="fw-bold text-danger small mb-2">
+                  <i class="bi bi-shield-exclamation"></i> MANTENER CERRADAS (Evitar desvíos):
+                </div>
+                <div class="d-flex flex-column gap-2">
+                  @for (v of valvulasCerrar; track v.id) {
+                    <div class="p-2 rounded bg-dark border border-secondary d-flex align-items-center justify-content-between">
+                      <div>
+                        <strong class="small text-light">{{ v.codigoEtiqueta }}</strong>
+                        <div>
+                          <span
+                            class="badge"
+                            [ngClass]="v.estadoValvula === 'ABIERTA' ? 'bg-danger' : 'bg-secondary'">
+                            {{ v.estadoValvula === 'ABIERTA' ? 'Abierta (Cerrar)' : 'Cerrada' }}
+                          </span>
+                        </div>
+                      </div>
+                      @if (v.estadoValvula === 'ABIERTA') {
+                        <button
+                          type="button"
+                          class="btn btn-danger btn-sm"
+                          (click)="cambiarAperturaValvula(v, 'CERRADA', 'Cierre de desvío lateral')">
+                          Cerrar
+                        </button>
+                      }
+                    </div>
+                  } @empty {
+                    <div class="text-secondary small ps-1">No hay desvíos laterales en esta ruta.</div>
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button (click)="limpiarRuta()" class="btn btn-outline-secondary btn-sm w-100">
+            <i class="bi bi-eraser"></i> Finalizar Guía de Ruta
+          </button>
+        </aside>
+      }
+
+      <!-- Panel Flotante Derecho: Bitácora / Historial de Riego -->
+      @if (mostrarHistorialRiego) {
+        <aside
+          class="position-absolute top-0 end-0 h-100 bg-dark bg-opacity-95 border-start border-secondary p-3 d-flex flex-column overflow-y-auto shadow-lg"
+          style="width: 360px; max-width: 90vw; z-index: 20;">
+          <div class="d-flex align-items-center justify-content-between pb-2 border-bottom border-secondary mb-3">
+            <h6 class="m-0 fw-bold text-warning">
+              <i class="bi bi-clock-history"></i> Historial de Apertura de Llaves
+            </h6>
+            <button type="button" class="btn-close btn-close-white" (click)="mostrarHistorialRiego = false"></button>
+          </div>
+
+          @if (colaLlavesOffline.length > 0) {
+            <div class="alert alert-warning py-2 px-2 small mb-3">
+              <div class="fw-bold"><i class="bi bi-cloud-slash"></i> {{ colaLlavesOffline.length }} cambio(s) guardados en el dispositivo</div>
+              <div>Se enviarán automáticamente en cuanto vuelva la conexión a internet.</div>
+            </div>
+          }
+
+          <div class="d-flex flex-column gap-2 overflow-y-auto">
+            @for (h of historialRiego; track h.id) {
+              <div class="p-2 rounded bg-black border border-secondary small">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <strong class="text-info">{{ h.codigo_etiqueta }}</strong>
+                  <span class="text-secondary" style="font-size: 0.72rem;">{{ h.fecha_hora | date:'dd/MM/yyyy HH:mm' }}</span>
+                </div>
+                <div class="mb-1">
+                  <span class="badge bg-secondary">{{ h.estado_anterior }}</span>
+                  <i class="bi bi-arrow-right mx-1 text-light"></i>
+                  <span class="badge" [ngClass]="h.estado_nuevo === 'ABIERTA' ? 'bg-success' : 'bg-warning text-dark'">
+                    {{ h.estado_nuevo }}
+                  </span>
+                  @if (h.pendiente_sincronizar) {
+                    <span class="badge bg-warning text-dark ms-1">Guardado Local</span>
+                  } @else if (h.sincronizado_offline) {
+                    <span class="badge bg-info text-dark ms-1">Sincronizado</span>
+                  }
+                </div>
+                <div class="text-secondary" style="font-size: 0.75rem;">
+                  <i class="bi bi-person-fill"></i> {{ h.usuario_nombre }}
+                  @if (h.motivo) {
+                    <div><em>"{{ h.motivo }}"</em></div>
+                  }
+                </div>
+              </div>
+            } @empty {
+              <div class="text-center text-secondary py-4">Sin registros de operación de llaves.</div>
+            }
+          </div>
+        </aside>
+      }
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. MÓDULO DE ACTIVIDADES Y REPORTE DIARIO                             -->
+  <!-- ===================================================================== -->
+  @if (moduloActual === 'ACTIVIDADES') {
+    <div class="flex-grow-1 overflow-y-auto p-4">
+      <div class="container-fluid">
+        <div class="row g-4">
+
+          <!-- Columna Izquierda: Registrar Actividad -->
+          <div class="col-lg-5">
+            <div class="card bg-black text-light border-secondary shadow-sm mb-4">
+              <div class="card-header border-secondary d-flex justify-content-between align-items-center">
+                <h6 class="m-0 fw-bold text-success">
+                  <i class="bi bi-plus-circle-fill"></i> Registrar Actividad del Día
+                </h6>
+                <span class="badge" [ngClass]="estaEnLinea ? 'bg-success' : 'bg-warning text-dark'">
+                  {{ estaEnLinea ? 'En línea' : 'Guardado sin internet activo' }}
+                </span>
+              </div>
+              <div class="card-body">
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label small text-secondary">Tipo de Labor *</label>
+                    <select [(ngModel)]="nuevaActividad.tipo_actividad" class="form-select form-select-sm bg-dark text-light border-secondary">
+                      <option value="RIEGO">Riego Agrícola</option>
+                      <option value="SIEMBRA">Siembra</option>
+                      <option value="COSECHA">Cosecha / Corte</option>
+                      <option value="FERTILIZACION">Fertilización</option>
+                      <option value="FUMIGACION">Control de Plagas / Fumigación</option>
+                      <option value="MANTENIMIENTO">Mantenimiento de Infraestructura</option>
+                      <option value="SUPERVISION">Supervisión de Cultivo</option>
+                      <option value="OTRA">Otra Actividad</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small text-secondary">Parcela o Área</label>
+                    <select [(ngModel)]="nuevaActividad.parcela_id" class="form-select form-select-sm bg-dark text-light border-secondary">
+                      <option value="">Área General del Rancho</option>
+                      @for (p of parcelas; track p.id) {
+                        <option [value]="p.id">{{ p.codigo }} - {{ p.nombre }}</option>
+                      }
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small text-secondary">Fecha</label>
+                    <input type="date" [(ngModel)]="nuevaActividad.fecha" class="form-control form-control-sm bg-dark text-light border-secondary">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small text-secondary">Hora</label>
+                    <input type="time" [(ngModel)]="nuevaActividad.hora" class="form-control form-control-sm bg-dark text-light border-secondary">
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label small text-secondary">Descripción de la actividad *</label>
+                    <textarea
+                      [(ngModel)]="nuevaActividad.descripcion"
+                      rows="3"
+                      placeholder="Ej. Riego de auxilio en tabla norte, revisión de válvulas..."
+                      class="form-control form-control-sm bg-dark text-light border-secondary"></textarea>
+                  </div>
+                  <div class="col-12">
+                    <button (click)="guardarActividad()" class="btn btn-success btn-sm w-100 fw-bold">
+                      <i class="bi" [ngClass]="estaEnLinea ? 'bi-check2-circle' : 'bi-hdd-fill'"></i>
+                      {{ estaEnLinea ? 'Guardar Actividad' : 'Guardar en el Dispositivo (Sin Internet)' }}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Actividades guardadas localmente pendientes de envío -->
+            <div class="card bg-black text-light border-secondary shadow-sm">
+              <div class="card-header border-secondary d-flex justify-content-between align-items-center">
+                <h6 class="m-0 fw-bold text-warning small">
+                  <i class="bi bi-cloud-arrow-up-fill"></i> Actividades Pendientes de Sincronizar
+                </h6>
+                <span class="badge bg-warning text-dark">{{ colaActividadesOffline.length }} pendientes</span>
+              </div>
+              <div class="card-body">
+                @if (colaActividadesOffline.length > 0) {
+                  <div class="d-flex flex-column gap-2 mb-3">
+                    @for (act of colaActividadesOffline; track act.id) {
+                      <div class="p-2 rounded bg-dark border border-secondary small">
+                        <div class="d-flex justify-content-between">
+                          <strong>{{ act.tipo_actividad }}</strong>
+                          <span class="badge bg-warning text-dark">Guardada en dispositivo</span>
+                        </div>
+                        <div class="mt-1">{{ act.descripcion }}</div>
+                        <div class="text-secondary" style="font-size: 0.72rem;">{{ act.fecha }} {{ act.hora }}</div>
+                      </div>
+                    }
+                  </div>
+                  <button
+                    type="button"
+                    class="btn btn-warning btn-sm w-100 fw-bold text-dark"
+                    [disabled]="!estaEnLinea"
+                    (click)="sincronizarTodoOfflineManual()">
+                    <i class="bi bi-arrow-repeat"></i>
+                    {{ estaEnLinea ? 'Sincronizar Ahora con el Servidor' : 'Se enviarán automáticamente al recuperar internet' }}
+                  </button>
+                } @else {
+                  <div class="text-secondary small text-center py-2">
+                    <i class="bi bi-check2-all text-success"></i> Todas las actividades están sincronizadas con el servidor.
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- Columna Derecha: Reporte Diario e Historial -->
+          <div class="col-lg-7">
+
+            @if (esAdmin) {
+              <!-- Reporte Diario de Actividades -->
+              <div class="card bg-black text-light border-secondary shadow-sm mb-4">
+                <div class="card-header border-secondary d-flex flex-wrap justify-content-between align-items-center gap-2">
+                  <div>
+                    <h6 class="m-0 fw-bold text-info">
+                      <i class="bi bi-clipboard-data-fill"></i> Reporte Diario de Jornada
+                    </h6>
+                    <small class="text-secondary">Resumen de labores realizadas durante el día</small>
+                  </div>
+                  <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <input
+                      type="date"
+                      [(ngModel)]="fechaReporteDiario"
+                      (change)="cargarReporteDiario()"
+                      class="form-control form-control-sm bg-dark text-light border-secondary"
+                      style="width: 145px;">
+                    <input
+                      type="time"
+                      [(ngModel)]="horaCorteReporte"
+                      class="form-control form-control-sm bg-dark text-light border-secondary"
+                      style="width: 105px;"
+                      title="Hora programada para corte diario">
+                    <button
+                      type="button"
+                      class="btn btn-info btn-sm text-dark fw-bold"
+                      (click)="generarCorteDiarioManual()">
+                      <i class="bi bi-file-earmark-check-fill"></i> Generar Corte del Día
+                    </button>
+                  </div>
+                </div>
+                <div class="card-body">
+                  @if (reporteDiario) {
+                    @if (reporteDiario.sinActividades) {
+                      <div class="alert alert-secondary bg-dark text-light border-secondary text-center py-4 m-0">
+                        <i class="bi bi-calendar-x fs-3 text-warning d-block mb-2"></i>
+                        <strong>{{ reporteDiario.mensajeEstado }}</strong>
+                      </div>
+                    } @else {
+                      <div class="d-flex flex-wrap gap-2 mb-3">
+                        <span class="badge bg-info text-dark">Total del día: {{ reporteDiario.totalActividades }} actividades</span>
+                        @for (item of obtenerResumenTiposReporte(); track item.tipo) {
+                          <span class="badge bg-dark border border-secondary">{{ item.tipo }}: {{ item.cantidad }}</span>
+                        }
+                      </div>
+
+                      <div class="table-responsive">
+                        <table class="table table-dark table-hover table-sm align-middle mb-0 small">
+                          <thead>
+                            <tr class="text-secondary">
+                              <th>Fecha</th>
+                              <th>Hora</th>
+                              <th>Tipo</th>
+                              <th>Actividad Realizada</th>
+                              <th>Parcela</th>
+                              <th>Responsable</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            @for (act of reporteDiario.actividades; track act.id) {
+                              <tr>
+                                <td>{{ act.fecha }}</td>
+                                <td class="fw-bold text-info">{{ act.hora }}</td>
+                                <td><span class="badge bg-secondary">{{ act.tipo_actividad }}</span></td>
+                                <td>{{ act.descripcion }}</td>
+                                <td>{{ act.parcela_nombre || 'General' }}</td>
+                                <td>{{ act.trabajador_nombre }}</td>
+                              </tr>
+                            }
+                          </tbody>
+                        </table>
+                      </div>
+                    }
+                  }
+                </div>
+              </div>
+            }
+
+            <!-- Historial General de Actividades -->
+            <div class="card bg-black text-light border-secondary shadow-sm">
+              <div class="card-header border-secondary d-flex justify-content-between align-items-center">
+                <h6 class="m-0 fw-bold text-light small">
+                  <i class="bi bi-list-check"></i> Bitácora General de Actividades
+                </h6>
+                <span class="badge bg-secondary">{{ todasLasActividadesVista.length }} registros</span>
+              </div>
+              <div class="card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-dark table-striped table-sm align-middle mb-0 small">
+                    <thead>
+                      <tr class="text-secondary">
+                        <th class="ps-3">Fecha y Hora</th>
+                        <th>Tipo</th>
+                        <th>Descripción</th>
+                        <th>Trabajador</th>
+                        <th class="pe-3">Estado</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (a of todasLasActividadesVista; track a.id) {
+                        <tr>
+                          <td class="ps-3">{{ a.fecha }} {{ a.hora }}</td>
+                          <td><span class="badge bg-secondary">{{ a.tipo_actividad }}</span></td>
+                          <td>
+                            {{ a.descripcion }}
+                            <div class="text-secondary" style="font-size: 0.72rem;">{{ a.parcela_nombre }}</div>
+                          </td>
+                          <td>{{ a.trabajador_nombre }}</td>
+                          <td class="pe-3">
+                            @if (a.estado_sincronizacion === 'PENDIENTE_SINCRONIZACION') {
+                              <span class="badge bg-warning text-dark">
+                                <i class="bi bi-hdd-fill"></i> Pendiente de sincronizar
+                              </span>
+                            } @else {
+                              <span class="badge bg-success">
+                                <i class="bi bi-cloud-check-fill"></i> Registrada y sincronizada
+                              </span>
+                            }
+                          </td>
+                        </tr>
+                      } @empty {
+                        <tr>
+                          <td colspan="5" class="text-center text-secondary py-4">No hay actividades registradas.</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ===================================================================== -->
+  <!-- 3. MÓDULO DE PARCELAS, CULTIVOS Y BITÁCORA DE NOTAS                   -->
+  <!-- ===================================================================== -->
+  @if (moduloActual === 'PARCELAS' && esAdmin) {
+    <div class="flex-grow-1 overflow-y-auto p-4">
+      <div class="container-fluid">
+        <div class="row g-4">
+
+          <!-- Lista de Parcelas -->
+          <div class="col-lg-4">
+            <div class="card bg-black text-light border-secondary mb-3">
+              <div class="card-header border-secondary d-flex justify-content-between align-items-center">
+                <h6 class="m-0 fw-bold text-success">
+                  <i class="bi bi-grid-1x2-fill"></i> Parcelas del Rancho
+                </h6>
+                <button
+                  type="button"
+                  class="btn btn-outline-success btn-sm py-0"
+                  (click)="mostrarFormNuevaParcela = !mostrarFormNuevaParcela">
+                  + Nueva Parcela
+                </button>
+              </div>
+
+              @if (mostrarFormNuevaParcela) {
+                <div class="card-body border-bottom border-secondary bg-dark">
+                  <div class="mb-2">
+                    <label class="form-label small text-secondary mb-1">Nombre de la Parcela *</label>
+                    <input type="text" [(ngModel)]="nuevaParcelaForm.nombre" placeholder="Ej. Parcela Este - El Mezquite" class="form-control form-control-sm bg-black text-light border-secondary">
+                  </div>
+                  <div class="row g-2 mb-2">
+                    <div class="col-6">
+                      <label class="form-label small text-secondary mb-1">Código</label>
+                      <input type="text" [(ngModel)]="nuevaParcelaForm.codigo" placeholder="PAR-04" class="form-control form-control-sm bg-black text-light border-secondary">
+                    </div>
+                    <div class="col-6">
+                      <label class="form-label small text-secondary mb-1">Superficie (ha)</label>
+                      <input type="number" [(ngModel)]="nuevaParcelaForm.superficie_ha" class="form-control form-control-sm bg-black text-light border-secondary">
+                    </div>
+                  </div>
+                  <div class="mb-2">
+                    <label class="form-label small text-secondary mb-1">Ubicación</label>
+                    <input type="text" [(ngModel)]="nuevaParcelaForm.ubicacion" class="form-control form-control-sm bg-black text-light border-secondary">
+                  </div>
+                  <button (click)="guardarNuevaParcela()" class="btn btn-success btn-sm w-100">Guardar Parcela</button>
+                </div>
+              }
+
+              <div class="list-group list-group-flush">
+                @for (p of parcelas; track p.id) {
+                  <button
+                    type="button"
+                    class="list-group-item list-group-item-action bg-black text-light border-secondary p-3"
+                    [ngClass]="{ 'border-start border-4 border-success bg-dark': parcelaSeleccionada?.id === p.id }"
+                    (click)="seleccionarParcela(p)">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <strong class="text-success">{{ p.codigo }} — {{ p.nombre }}</strong>
+                      <span class="badge bg-secondary">{{ p.superficie_ha }} ha</span>
+                    </div>
+                    <div class="small mb-1">
+                      <span class="text-secondary">Cultivo Actual: </span>
+                      @if (p.cultivoActual) {
+                        <span class="badge bg-success">{{ p.cultivoActual.nombre_cultivo }}</span>
+                      } @else {
+                        <span class="badge bg-secondary">En descanso</span>
+                      }
+                    </div>
+                    <div class="text-secondary d-flex justify-content-between" style="font-size: 0.75rem;">
+                      <span><i class="bi bi-clock-history"></i> {{ p.historialCultivos.length }} ciclos anteriores</span>
+                      <span><i class="bi bi-sticky"></i> {{ p.notas.length }} notas</span>
+                    </div>
+                  </button>
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- Detalle de la Parcela Seleccionada -->
+          <div class="col-lg-8">
+            @if (parcelaSeleccionada) {
+              <div class="card bg-black text-light border-secondary mb-4">
+                <div class="card-header border-secondary">
+                  <h6 class="m-0 fw-bold text-success">
+                    {{ parcelaSeleccionada.codigo }} — {{ parcelaSeleccionada.nombre }}
+                  </h6>
+                  <small class="text-secondary">{{ parcelaSeleccionada.ubicacion }} | Superficie: {{ parcelaSeleccionada.superficie_ha }} hectáreas</small>
+                </div>
+                <div class="card-body">
+                  <div class="row g-4">
+                    <!-- Cultivo Actual -->
+                    <div class="col-md-6">
+                      <div class="p-3 rounded bg-dark border border-success h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                          <span class="text-uppercase small fw-bold text-success">
+                            <i class="bi bi-flower1"></i> Cultivo Actual
+                          </span>
+                          <span class="badge bg-success">EN CURSO</span>
+                        </div>
+                        @if (parcelaSeleccionada.cultivoActual) {
+                          <h5 class="fw-bold mb-1">{{ parcelaSeleccionada.cultivoActual.nombre_cultivo }}</h5>
+                          <div class="small text-info mb-2">Variedad: {{ parcelaSeleccionada.cultivoActual.variedad }}</div>
+                          <div class="small mb-1">
+                            <strong>Fecha de Inicio:</strong> {{ parcelaSeleccionada.cultivoActual.fecha_inicio }}
+                          </div>
+                          <div class="small text-light mt-2 p-2 bg-black rounded border border-secondary">
+                            <strong>Datos del Ciclo:</strong><br>
+                            {{ parcelaSeleccionada.cultivoActual.datos_ciclo }}
+                          </div>
+                        } @else {
+                          <div class="text-secondary small py-3">No hay un cultivo activo registrado en esta parcela.</div>
+                        }
+                      </div>
+                    </div>
+
+                    <!-- Cambiar / Registrar Nuevo Cultivo -->
+                    <div class="col-md-6">
+                      <div class="p-3 rounded bg-dark border border-secondary h-100">
+                        <h6 class="fw-bold text-warning small text-uppercase mb-2">
+                          <i class="bi bi-plus-square-fill"></i> Iniciar Nuevo Ciclo de Cultivo
+                        </h6>
+                        <p class="text-secondary mb-2" style="font-size: 0.75rem;">
+                          El cultivo anterior se guardará automáticamente en el historial de la parcela.
+                        </p>
+                        <div class="mb-2">
+                          <label class="form-label small text-secondary mb-1">Nombre del Cultivo *</label>
+                          <input type="text" [(ngModel)]="nuevoCultivoForm.nombre_cultivo" placeholder="Ej. Maíz Forrajero, Alfalfa, Avena..." class="form-control form-control-sm bg-black text-light border-secondary">
+                        </div>
+                        <div class="row g-2 mb-2">
+                          <div class="col-6">
+                            <label class="form-label small text-secondary mb-1">Variedad</label>
+                            <input type="text" [(ngModel)]="nuevoCultivoForm.variedad" placeholder="Ej. Pioneer / Cuf-101" class="form-control form-control-sm bg-black text-light border-secondary">
+                          </div>
+                          <div class="col-6">
+                            <label class="form-label small text-secondary mb-1">Fecha de Inicio *</label>
+                            <input type="date" [(ngModel)]="nuevoCultivoForm.fecha_inicio" class="form-control form-control-sm bg-black text-light border-secondary">
+                          </div>
+                        </div>
+                        <div class="mb-2">
+                          <label class="form-label small text-secondary mb-1">Datos del Ciclo *</label>
+                          <textarea
+                            [(ngModel)]="nuevoCultivoForm.datos_ciclo"
+                            rows="2"
+                            placeholder="Densidad de siembra, plan de riegos, cosecha estimada..."
+                            class="form-control form-control-sm bg-black text-light border-secondary"></textarea>
+                        </div>
+                        <button (click)="guardarNuevoCultivo()" class="btn btn-warning btn-sm w-100 fw-bold text-dark">
+                          Guardar Nuevo Cultivo
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Historial de Cultivos de la Parcela -->
+                  <div class="mt-4">
+                    <h6 class="fw-bold text-info small text-uppercase mb-2">
+                      <i class="bi bi-clock-history"></i> Historial de Cultivos Anteriores
+                    </h6>
+                    <div class="table-responsive">
+                      <table class="table table-dark table-bordered table-sm align-middle mb-0 small">
+                        <thead>
+                          <tr class="text-secondary">
+                            <th>Cultivo</th>
+                            <th>Variedad</th>
+                            <th>Periodo (Inicio → Fin)</th>
+                            <th>Detalles del Ciclo</th>
+                            <th>Estado</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          @for (c of parcelaSeleccionada.historialCultivos; track c.id) {
+                            <tr>
+                              <td class="fw-bold">{{ c.nombre_cultivo }}</td>
+                              <td>{{ c.variedad }}</td>
+                              <td class="text-info">{{ c.fecha_inicio }} → {{ c.fecha_fin || 'Cierre de ciclo' }}</td>
+                              <td>{{ c.datos_ciclo }}</td>
+                              <td><span class="badge bg-secondary">FINALIZADO</span></td>
+                            </tr>
+                          } @empty {
+                            <tr>
+                              <td colspan="5" class="text-center text-secondary py-3">Sin cultivos anteriores registrados.</td>
+                            </tr>
+                          }
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Notas y Observaciones de la Parcela -->
+              <div class="card bg-black text-light border-secondary">
+                <div class="card-header border-secondary">
+                  <h6 class="m-0 fw-bold text-warning">
+                    <i class="bi bi-journal-text"></i> Notas y Observaciones sobre la Parcela
+                  </h6>
+                </div>
+                <div class="card-body">
+                  <div class="input-group input-group-sm mb-3">
+                    <input
+                      type="text"
+                      [(ngModel)]="nuevaNotaParcelaTexto"
+                      placeholder="Agregar observación o especificación de actividad realizada en esta parcela..."
+                      class="form-control bg-dark text-light border-secondary"
+                      (keyup.enter)="guardarNotaParcela()">
+                    <button (click)="guardarNotaParcela()" class="btn btn-warning fw-bold text-dark">
+                      <i class="bi bi-plus-lg"></i> Agregar Nota
+                    </button>
+                  </div>
+
+                  <div class="d-flex flex-column gap-2">
+                    @for (n of parcelaSeleccionada.notas; track n.id) {
+                      <div class="p-3 rounded bg-dark border border-secondary">
+                        <div class="d-flex justify-content-between align-items-center mb-1 small">
+                          <span class="text-warning fw-semibold">
+                            <i class="bi bi-person-check-fill"></i> {{ n.usuario_nombre }}
+                          </span>
+                          <span class="text-info">
+                            <i class="bi bi-calendar-event"></i> {{ n.fecha_registro | date:'dd/MM/yyyy HH:mm' }}
+                          </span>
+                        </div>
+                        <p class="m-0 small text-light">{{ n.contenido }}</p>
+                      </div>
+                    } @empty {
+                      <div class="text-center text-secondary py-3 small">
+                        No hay notas registradas para esta parcela.
+                      </div>
+                    }
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ===================================================================== -->
+  <!-- 4. MÓDULO DE COMPRAS Y CONTROL DE ADEUDOS                             -->
+  <!-- ===================================================================== -->
+  @if (moduloActual === 'COMPRAS' && esAdmin) {
+    <div class="flex-grow-1 overflow-y-auto p-4">
+      <div class="container-fluid">
+        <div class="row g-4">
+
+          <!-- Formulario de Nueva Compra -->
+          <div class="col-lg-4">
+            <div class="card bg-black text-light border-secondary">
+              <div class="card-header border-secondary">
+                <h6 class="m-0 fw-bold text-success">
+                  <i class="bi bi-cart-plus-fill"></i> Registrar Nueva Compra
+                </h6>
+              </div>
+              <div class="card-body">
+                <div class="mb-2">
+                  <label class="form-label small text-secondary mb-1">Producto o Concepto *</label>
+                  <input type="text" [(ngModel)]="nuevaCompra.producto_concepto" placeholder="Ej. Fertilizante Urea 46%, Semilla..." class="form-control form-control-sm bg-dark text-light border-secondary">
+                </div>
+                <div class="row g-2 mb-2">
+                  <div class="col-6">
+                    <label class="form-label small text-secondary mb-1">Categoría</label>
+                    <select [(ngModel)]="nuevaCompra.categoria_nombre" class="form-select form-select-sm bg-dark text-light border-secondary">
+                      <option value="Fertilizantes e Insumos">Fertilizantes e Insumos</option>
+                      <option value="Semillas y Plántulas">Semillas y Plántulas</option>
+                      <option value="Mantenimiento Hidráulico">Mantenimiento Hidráulico</option>
+                      <option value="Combustibles y Maquinaria">Combustibles y Maquinaria</option>
+                      <option value="Servicios Agrícolas">Servicios Agrícolas</option>
+                    </select>
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label small text-secondary mb-1">Proveedor *</label>
+                    <input type="text" [(ngModel)]="nuevaCompra.proveedor_acreedor" placeholder="Nombre del proveedor" class="form-control form-control-sm bg-dark text-light border-secondary">
+                  </div>
+                </div>
+
+                <div class="row g-2 mb-2">
+                  <div class="col-4">
+                    <label class="form-label small text-secondary mb-1">Cantidad</label>
+                    <input type="number" [(ngModel)]="nuevaCompra.cantidad" (ngModelChange)="recalcularTotalNuevaCompra()" min="1" class="form-control form-control-sm bg-dark text-light border-secondary">
+                  </div>
+                  <div class="col-4">
+                    <label class="form-label small text-secondary mb-1">Unidad</label>
+                    <input type="text" [(ngModel)]="nuevaCompra.unidad_medida" placeholder="Tonelada, Saco..." class="form-control form-control-sm bg-dark text-light border-secondary">
+                  </div>
+                  <div class="col-4">
+                    <label class="form-label small text-secondary mb-1">Precio Unit. ($)</label>
+                    <input type="number" [(ngModel)]="nuevaCompra.precio_unitario" (ngModelChange)="recalcularTotalNuevaCompra()" min="0" class="form-control form-control-sm bg-dark text-light border-secondary">
+                  </div>
+                </div>
+
+                <div class="row g-2 mb-2">
+                  <div class="col-6">
+                    <label class="form-label small text-secondary mb-1">Importe Total ($) *</label>
+                    <input type="number" [(ngModel)]="nuevaCompra.monto_total" (ngModelChange)="alCambiarMontoTotalCompra()" class="form-control form-control-sm bg-dark text-light border-secondary fw-bold">
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label small text-secondary mb-1">Fecha</label>
+                    <input type="date" [(ngModel)]="nuevaCompra.fecha_operacion" class="form-control form-control-sm bg-dark text-light border-secondary">
+                  </div>
+                </div>
+
+                <div class="p-2 rounded bg-dark border border-secondary mb-2">
+                  <label class="form-label small fw-bold text-info mb-1">Estado del Pago</label>
+                  <div class="d-flex gap-3 mb-2 small">
+                    <div class="form-check">
+                      <input class="form-check-input" type="radio" name="pagoComp" id="radPagadaSi" [value]="true" [(ngModel)]="nuevaCompra.pagada_completamente" (change)="alCambiarTipoPagoCompra()">
+                      <label class="form-check-label text-success fw-semibold" for="radPagadaSi">Pagada por completo</label>
+                    </div>
+                    <div class="form-check">
+                      <input class="form-check-input" type="radio" name="pagoComp" id="radPagadaNo" [value]="false" [(ngModel)]="nuevaCompra.pagada_completamente" (change)="alCambiarTipoPagoCompra()">
+                      <label class="form-check-label text-warning fw-semibold" for="radPagadaNo">Pago parcial / Crédito</label>
+                    </div>
+                  </div>
+
+                  <div class="row g-2 align-items-center">
+                    <div class="col-6">
+                      <label class="form-label small text-secondary mb-1">Cantidad Pagada ($)</label>
+                      <input
+                        type="number"
+                        [(ngModel)]="nuevaCompra.monto_pagado"
+                        [disabled]="nuevaCompra.pagada_completamente"
+                        min="0"
+                        [max]="nuevaCompra.monto_total"
+                        class="form-control form-control-sm bg-black text-light border-secondary">
+                    </div>
+                    <div class="col-6">
+                      <label class="form-label small text-secondary mb-1">Saldo Pendiente</label>
+                      <div class="p-1 rounded bg-black border text-center fw-bold" [ngClass]="saldoPendienteNuevaCompra > 0 ? 'border-danger text-danger' : 'border-success text-success'">
+                        ${{ saldoPendienteNuevaCompra | number:'1.2-2' }}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label small text-secondary mb-1">Notas u Observaciones</label>
+                  <textarea
+                    [(ngModel)]="nuevaCompra.anotacion"
+                    rows="2"
+                    placeholder="Condiciones de entrega, factura o detalles del servicio..."
+                    class="form-control form-control-sm bg-dark text-light border-secondary"></textarea>
+                </div>
+
+                <button (click)="guardarCompra()" class="btn btn-success btn-sm w-100 fw-bold">
+                  <i class="bi bi-check2-circle"></i> Guardar Compra
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Listado de Compras -->
+          <div class="col-lg-8">
+            <div class="card bg-black text-light border-secondary">
+              <div class="card-header border-secondary d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                  <h6 class="m-0 fw-bold text-light">
+                    <i class="bi bi-list-ul"></i> Registro de Compras y Saldos por Pagar
+                  </h6>
+                  <small class="text-secondary">Adeudo total en compras pendientes: <strong class="text-danger">${{ totalAdeudoCompras | number:'1.2-2' }}</strong></small>
+                </div>
+                <div class="btn-group btn-group-sm">
+                  <button type="button" class="btn" [ngClass]="filtroEstadoCompras === 'TODAS' ? 'btn-info text-dark fw-bold' : 'btn-outline-secondary text-light'" (click)="filtroEstadoCompras = 'TODAS'">
+                    Todas ({{ compras.length }})
+                  </button>
+                  <button type="button" class="btn" [ngClass]="filtroEstadoCompras === 'PENDIENTES' ? 'btn-danger fw-bold' : 'btn-outline-secondary text-light'" (click)="filtroEstadoCompras = 'PENDIENTES'">
+                    Con Adeudo ({{ comprasPendientesCount }})
+                  </button>
+                  <button type="button" class="btn" [ngClass]="filtroEstadoCompras === 'LIQUIDADAS' ? 'btn-success fw-bold' : 'btn-outline-secondary text-light'" (click)="filtroEstadoCompras = 'LIQUIDADAS'">
+                    Liquidadas
+                  </button>
+                </div>
+              </div>
+
+              <div class="card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-dark table-hover table-sm align-middle mb-0 small">
+                    <thead>
+                      <tr class="text-secondary">
+                        <th class="ps-3">Fecha</th>
+                        <th>Concepto / Producto</th>
+                        <th>Proveedor</th>
+                        <th>Importe Total</th>
+                        <th>Pagado</th>
+                        <th>Saldo Pendiente</th>
+                        <th>Estado</th>
+                        <th class="pe-3 text-end">Acciones</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (c of comprasFiltradas; track c.id) {
+                        <tr>
+                          <td class="ps-3">{{ c.fecha_operacion | date:'dd/MM/yyyy' }}</td>
+                          <td>
+                            <strong>{{ c.producto_concepto }}</strong>
+                            <div class="text-secondary" style="font-size: 0.72rem;">{{ c.cantidad }} {{ c.unidad_medida }} × ${{ c.precio_unitario | number:'1.2-2' }}</div>
+                          </td>
+                          <td>{{ c.proveedor_acreedor }}</td>
+                          <td class="fw-bold">${{ c.monto_total | number:'1.2-2' }}</td>
+                          <td class="text-success">${{ c.monto_pagado | number:'1.2-2' }}</td>
+                          <td class="fw-bold" [ngClass]="c.saldo_pendiente > 0 ? 'text-danger' : 'text-secondary'">
+                            ${{ c.saldo_pendiente | number:'1.2-2' }}
+                          </td>
+                          <td>
+                            @if (c.estado_pago === 'LIQUIDADA') {
+                              <span class="badge bg-success">Liquidada</span>
+                            } @else {
+                              <span class="badge bg-danger">Pendiente de pago</span>
+                            }
+                          </td>
+                          <td class="pe-3 text-end">
+                            <div class="btn-group btn-group-sm">
+                              <button
+                                type="button"
+                                class="btn btn-outline-info"
+                                (click)="abrirDetalleTransaccion('COMPRA', c)">
+                                <i class="bi bi-card-text"></i> Notas / Detalle
+                              </button>
+                              @if (c.saldo_pendiente > 0) {
+                                <button
+                                  type="button"
+                                  class="btn btn-warning text-dark fw-bold"
+                                  (click)="abrirModalAbono('COMPRA', c)">
+                                  <i class="bi bi-cash"></i> Abonar
+                                </button>
+                              }
+                            </div>
+                          </td>
+                        </tr>
+                      } @empty {
+                        <tr>
+                          <td colspan="8" class="text-center text-secondary py-4">No hay compras en esta vista.</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ===================================================================== -->
+  <!-- 5. MÓDULO DE VENTAS Y CUENTAS POR COBRAR                              -->
+  <!-- ===================================================================== -->
+  @if (moduloActual === 'VENTAS_DEUDAS' && esAdmin) {
+    <div class="flex-grow-1 overflow-y-auto p-4">
+      <div class="container-fluid">
+
+        <!-- Clientes con Cuentas por Cobrar -->
+        <div class="card bg-black border-warning mb-4 shadow-sm">
+          <div class="card-header border-warning d-flex justify-content-between align-items-center">
+            <h6 class="m-0 fw-bold text-warning">
+              <i class="bi bi-person-exclamation"></i> Clientes con Saldos Pendientes de Pago
+            </h6>
+            <span class="badge bg-warning text-dark">{{ deudasClientes.length }} cliente(s) con adeudo</span>
+          </div>
+          <div class="card-body">
+            @if (deudasClientes.length > 0) {
+              <div class="row g-3">
+                @for (d of deudasClientes; track d.cliente) {
+                  <div class="col-md-6 col-xl-4">
+                    <div class="p-3 rounded bg-dark border border-warning h-100 d-flex flex-column justify-content-between">
+                      <div>
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                          <h6 class="fw-bold text-light m-0">{{ d.cliente }}</h6>
+                          <span class="badge bg-danger">{{ d.numero_adeudos }} {{ d.numero_adeudos === 1 ? 'adeudo' : 'adeudos' }}</span>
+                        </div>
+                        <div class="mb-2">
+                          <span class="text-secondary small">Saldo total por cobrar: </span>
+                          <span class="fs-6 fw-bold text-warning">${{ d.importe_pendiente | number:'1.2-2' }}</span>
+                        </div>
+                        <ul class="list-unstyled small text-secondary mb-2">
+                          @for (vp of d.ventas_pendientes; track vp.id) {
+                            <li class="d-flex justify-content-between border-top border-secondary pt-1 mt-1">
+                              <span>{{ vp.producto }} ({{ vp.fecha_operacion | date:'dd/MM/yy' }})</span>
+                              <span class="text-danger fw-semibold">Pendiente: ${{ vp.saldo_pendiente | number:'1.2-2' }}</span>
+                            </li>
+                          }
+                        </ul>
+                      </div>
+                      <button
+                        type="button"
+                        class="btn btn-warning btn-sm text-dark fw-bold w-100 mt-2"
+                        (click)="abrirModalAbono('VENTA', d.ventas_pendientes[0])">
+                        <i class="bi bi-cash-stack"></i> Registrar Pago
+                      </button>
+                    </div>
+                  </div>
+                }
+              </div>
+            } @else {
+              <div class="text-center text-success py-2 small">
+                <i class="bi bi-check-circle-fill"></i> No existen clientes con deudas pendientes actualmente.
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="row g-4">
+          <!-- Formulario de Nueva Venta -->
+          <div class="col-lg-4">
+            <div class="card bg-black text-light border-secondary">
+              <div class="card-header border-secondary">
+                <h6 class="m-0 fw-bold text-success">
+                  <i class="bi bi-bag-plus-fill"></i> Registrar Nueva Venta
+                </h6>
+              </div>
+              <div class="card-body">
+                <div class="mb-2">
+                  <label class="form-label small text-secondary mb-1">Producto *</label>
+                  <input type="text" [(ngModel)]="nuevaVenta.producto" placeholder="Ej. Alfalfa Achicalada (Paca), Nuez Pecana..." class="form-control form-control-sm bg-dark text-light border-secondary">
+                </div>
+                <div class="mb-2">
+                  <label class="form-label small text-secondary mb-1">Cliente *</label>
+                  <input type="text" [(ngModel)]="nuevaVenta.cliente" placeholder="Nombre del comprador o empresa" class="form-control form-control-sm bg-dark text-light border-secondary">
+                </div>
+                <div class="row g-2 mb-2">
+                  <div class="col-4">
+                    <label class="form-label small text-secondary mb-1">Cantidad *</label>
+                    <input type="number" [(ngModel)]="nuevaVenta.cantidad" min="1" class="form-control form-control-sm bg-dark text-light border-secondary">
+                  </div>
+                  <div class="col-4">
+                    <label class="form-label small text-secondary mb-1">Unidad</label>
+                    <input type="text" [(ngModel)]="nuevaVenta.unidad_medida" placeholder="Tonelada, Kg..." class="form-control form-control-sm bg-dark text-light border-secondary">
+                  </div>
+                  <div class="col-4">
+                    <label class="form-label small text-secondary mb-1">Precio Unit. ($) *</label>
+                    <input type="number" [(ngModel)]="nuevaVenta.precio_unitario" min="0" class="form-control form-control-sm bg-dark text-light border-secondary">
+                  </div>
+                </div>
+
+                <div class="p-2 rounded bg-dark border border-secondary mb-2">
+                  <div class="d-flex justify-content-between small mb-1">
+                    <span class="text-secondary">Importe Total:</span>
+                    <strong class="text-light">${{ (nuevaVenta.cantidad * nuevaVenta.precio_unitario) | number:'1.2-2' }}</strong>
+                  </div>
+                  <div class="row g-2 align-items-center">
+                    <div class="col-6">
+                      <label class="form-label small text-secondary mb-1">Monto Cobrado ($)</label>
+                      <input type="number" [(ngModel)]="nuevaVenta.monto_cobrado" min="0" class="form-control form-control-sm bg-black text-light border-secondary">
+                    </div>
+                    <div class="col-6">
+                      <label class="form-label small text-secondary mb-1">Saldo por Cobrar</label>
+                      <div class="p-1 rounded bg-black border text-center fw-bold" [ngClass]="saldoPendienteNuevaVenta > 0 ? 'border-warning text-warning' : 'border-success text-success'">
+                        ${{ saldoPendienteNuevaVenta | number:'1.2-2' }}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label small text-secondary mb-1">Notas u Observaciones</label>
+                  <textarea
+                    [(ngModel)]="nuevaVenta.anotacion"
+                    rows="2"
+                    placeholder="Detalles de báscula, entrega o acuerdos de pago..."
+                    class="form-control form-control-sm bg-dark text-light border-secondary"></textarea>
+                </div>
+
+                <button (click)="guardarVenta()" class="btn btn-success btn-sm w-100 fw-bold">
+                  <i class="bi bi-check2-circle"></i> Guardar Venta
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Historial de Ventas -->
+          <div class="col-lg-8">
+            <div class="card bg-black text-light border-secondary">
+              <div class="card-header border-secondary">
+                <h6 class="m-0 fw-bold text-light">Registro de Ventas</h6>
+              </div>
+              <div class="card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-dark table-hover table-sm align-middle mb-0 small">
+                    <thead>
+                      <tr class="text-secondary">
+                        <th class="ps-3">Fecha</th>
+                        <th>Producto</th>
+                        <th>Cliente</th>
+                        <th>Total</th>
+                        <th>Cobrado</th>
+                        <th>Saldo Pendiente</th>
+                        <th>Estado</th>
+                        <th class="pe-3 text-end">Acciones</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (v of ventas; track v.id) {
+                        <tr>
+                          <td class="ps-3">{{ v.fecha_operacion | date:'dd/MM/yyyy' }}</td>
+                          <td>
+                            <strong>{{ v.producto }}</strong>
+                            <div class="text-secondary" style="font-size: 0.72rem;">{{ v.cantidad }} {{ v.unidad_medida }} × ${{ v.precio_unitario | number:'1.2-2' }}</div>
+                          </td>
+                          <td>{{ v.cliente }}</td>
+                          <td class="fw-bold">${{ v.monto_total | number:'1.2-2' }}</td>
+                          <td class="text-success">${{ v.monto_cobrado | number:'1.2-2' }}</td>
+                          <td class="fw-bold" [ngClass]="v.saldo_pendiente > 0 ? 'text-warning' : 'text-secondary'">
+                            ${{ v.saldo_pendiente | number:'1.2-2' }}
+                          </td>
+                          <td>
+                            @if (v.estado_pago === 'LIQUIDADA') {
+                              <span class="badge bg-success">Liquidada</span>
+                            } @else {
+                              <span class="badge bg-warning text-dark">Pendiente de pago</span>
+                            }
+                          </td>
+                          <td class="pe-3 text-end">
+                            <div class="btn-group btn-group-sm">
+                              <button
+                                type="button"
+                                class="btn btn-outline-info"
+                                (click)="abrirDetalleTransaccion('VENTA', v)">
+                                <i class="bi bi-card-text"></i> Notas / Detalle
+                              </button>
+                              @if (v.saldo_pendiente > 0) {
+                                <button
+                                  type="button"
+                                  class="btn btn-success fw-bold"
+                                  (click)="abrirModalAbono('VENTA', v)">
+                                  <i class="bi bi-cash"></i> Cobrar
+                                </button>
+                              }
+                            </div>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  }
+
+  <!-- ===================================================================== -->
+  <!-- 6. MÓDULO DE REPORTE DE TRANSACCIONES / MOVIMIENTOS                   -->
+  <!-- ===================================================================== -->
+  @if (moduloActual === 'TRANSACCIONES' && esAdmin) {
+    <div class="flex-grow-1 overflow-y-auto p-4">
+      <div class="container-fluid">
+        <div class="card bg-black text-light border-secondary mb-4">
+          <div class="card-header border-secondary d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+              <h6 class="m-0 fw-bold text-success">
+                <i class="bi bi-bar-chart-line-fill"></i> Reporte de Transacciones
+              </h6>
+              <small class="text-secondary">Monitoreo de ingresos, compras y abonos por día o rango de fechas</small>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <div class="btn-group btn-group-sm">
+                <button
+                  type="button"
+                  class="btn"
+                  [ngClass]="filtroTransacciones.modo === 'dia' ? 'btn-success fw-bold' : 'btn-outline-secondary text-light'"
+                  (click)="cambiarModoFiltroTransacciones('dia')">
+                  Del Día
+                </button>
+                <button
+                  type="button"
+                  class="btn"
+                  [ngClass]="filtroTransacciones.modo === 'rango' ? 'btn-success fw-bold' : 'btn-outline-secondary text-light'"
+                  (click)="cambiarModoFiltroTransacciones('rango')">
+                  Por Periodo
+                </button>
+              </div>
+
+              @if (filtroTransacciones.modo === 'dia') {
+                <input
+                  type="date"
+                  [(ngModel)]="filtroTransacciones.fecha"
+                  (change)="cargarReporteTransacciones()"
+                  class="form-control form-control-sm bg-dark text-light border-secondary"
+                  style="width: 150px;">
+              } @else {
+                <div class="d-flex align-items-center gap-1">
+                  <input
+                    type="date"
+                    [(ngModel)]="filtroTransacciones.fecha_inicio"
+                    class="form-control form-control-sm bg-dark text-light border-secondary"
+                    style="width: 145px;">
+                  <span class="text-secondary small">a</span>
+                  <input
+                    type="date"
+                    [(ngModel)]="filtroTransacciones.fecha_fin"
+                    class="form-control form-control-sm bg-dark text-light border-secondary"
+                    style="width: 145px;">
+                  <button (click)="cargarReporteTransacciones()" class="btn btn-info btn-sm text-dark fw-bold">
+                    Filtrar
+                  </button>
+                </div>
+              }
+            </div>
+          </div>
+
+          <div class="card-body">
+            @if (reporteTransacciones) {
+              <div class="row g-3 mb-3">
+                <div class="col-md-4">
+                  <div class="p-3 rounded bg-dark border border-secondary">
+                    <div class="text-secondary small">Total en Ventas</div>
+                    <div class="fs-5 fw-bold text-success">${{ reporteTransacciones.totalVentas | number:'1.2-2' }}</div>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="p-3 rounded bg-dark border border-secondary">
+                    <div class="text-secondary small">Total en Compras</div>
+                    <div class="fs-5 fw-bold text-danger">${{ reporteTransacciones.totalCompras | number:'1.2-2' }}</div>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="p-3 rounded bg-dark border border-secondary">
+                    <div class="text-secondary small">Operaciones Registradas</div>
+                    <div class="fs-5 fw-bold text-info">{{ reporteTransacciones.totalRegistros }} movimientos</div>
+                  </div>
+                </div>
+              </div>
+
+              @if (reporteTransacciones.transacciones.length === 0) {
+                <div class="alert alert-warning bg-dark border-warning text-light text-center py-4 m-0">
+                  <i class="bi bi-inbox fs-3 text-warning d-block mb-2"></i>
+                  <strong>No se encontraron registros de transacciones en el periodo seleccionado ({{ reporteTransacciones.periodo.desde }} a {{ reporteTransacciones.periodo.hasta }}).</strong>
+                </div>
+              } @else {
+                <div class="table-responsive">
+                  <table class="table table-dark table-striped table-sm align-middle mb-0 small">
+                    <thead>
+                      <tr class="text-secondary">
+                        <th>Tipo</th>
+                        <th>Fecha</th>
+                        <th>Concepto</th>
+                        <th>Cliente / Proveedor</th>
+                        <th>Importe</th>
+                        <th>Estado</th>
+                        <th>Observaciones</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (t of reporteTransacciones.transacciones; track t.id) {
+                        <tr>
+                          <td>
+                            <span
+                              class="badge"
+                              [ngClass]="t.tipo === 'VENTA' ? 'bg-success' : t.tipo === 'COMPRA' ? 'bg-danger' : 'bg-info text-dark'">
+                              {{ t.tipo }}
+                            </span>
+                          </td>
+                          <td>{{ t.fecha | date:'dd/MM/yyyy HH:mm' }}</td>
+                          <td class="fw-semibold">{{ t.concepto }}</td>
+                          <td>{{ t.contraparte }}</td>
+                          <td class="fw-bold">${{ t.importe | number:'1.2-2' }}</td>
+                          <td>{{ t.estado_pago }}</td>
+                          <td class="text-secondary">{{ t.observaciones }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              }
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ===================================================================== -->
+  <!-- 7. MÓDULO COMPARADOR DE PRECIOS POR PRODUCTO                          -->
+  <!-- ===================================================================== -->
+  @if (moduloActual === 'PRECIOS' && esAdmin) {
+    <div class="flex-grow-1 overflow-y-auto p-4">
+      <div class="container-fluid">
+        <div class="card bg-black text-light border-secondary">
+          <div class="card-header border-secondary d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+              <h6 class="m-0 fw-bold text-info">
+                <i class="bi bi-graph-up-arrow"></i> Comparador Histórico de Precios por Producto
+              </h6>
+              <small class="text-secondary">Evalúa la variación de precios por temporada para elegir la mejor opción</small>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <label class="small text-secondary">Producto:</label>
+              <select
+                [(ngModel)]="filtroPrecios.producto"
+                (change)="cargarComparacionPrecios()"
+                class="form-select form-select-sm bg-dark text-light border-secondary"
+                style="width: 240px;">
+                @for (prod of comparacionPrecios?.productosDisponibles || []; track prod) {
+                  <option [value]="prod">{{ prod }}</option>
+                }
+              </select>
+
+              <label class="small text-secondary ms-2">Desde:</label>
+              <input
+                type="date"
+                [(ngModel)]="filtroPrecios.fecha_inicio"
+                class="form-control form-control-sm bg-dark text-light border-secondary"
+                style="width: 140px;">
+
+              <label class="small text-secondary">Hasta:</label>
+              <input
+                type="date"
+                [(ngModel)]="filtroPrecios.fecha_fin"
+                class="form-control form-control-sm bg-dark text-light border-secondary"
+                style="width: 140px;">
+
+              <button (click)="cargarComparacionPrecios()" class="btn btn-info btn-sm text-dark fw-bold">
+                <i class="bi bi-funnel-fill"></i> Consultar
+              </button>
+            </div>
+          </div>
+
+          <div class="card-body">
+            @if (comparacionPrecios && comparacionPrecios.evolucionTabular.length > 0) {
+              <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                  <div class="p-3 rounded bg-dark border border-success h-100">
+                    <div class="text-success small fw-bold text-uppercase mb-1">
+                      <i class="bi bi-arrow-down-circle-fill"></i> Precio Más Bajo
+                    </div>
+                    <div class="fs-4 fw-bold text-light">
+                      ${{ comparacionPrecios.precioMinimo?.precio_unitario | number:'1.2-2' }}
+                      <small class="fs-6 text-secondary">/ {{ comparacionPrecios.precioMinimo?.unidad_medida }}</small>
+                    </div>
+                    <div class="small text-secondary mt-1">
+                      Fecha: <strong>{{ comparacionPrecios.precioMinimo?.fecha | date:'dd/MM/yyyy' }}</strong>
+                      — {{ comparacionPrecios.precioMinimo?.contraparte }}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-md-4">
+                  <div class="p-3 rounded bg-dark border border-danger h-100">
+                    <div class="text-danger small fw-bold text-uppercase mb-1">
+                      <i class="bi bi-arrow-up-circle-fill"></i> Precio Más Alto
+                    </div>
+                    <div class="fs-4 fw-bold text-light">
+                      ${{ comparacionPrecios.precioMaximo?.precio_unitario | number:'1.2-2' }}
+                      <small class="fs-6 text-secondary">/ {{ comparacionPrecios.precioMaximo?.unidad_medida }}</small>
+                    </div>
+                    <div class="small text-secondary mt-1">
+                      Fecha: <strong>{{ comparacionPrecios.precioMaximo?.fecha | date:'dd/MM/yyyy' }}</strong>
+                      — {{ comparacionPrecios.precioMaximo?.contraparte }}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-md-4">
+                  <div class="p-3 rounded bg-dark border border-info h-100">
+                    <div class="text-info small fw-bold text-uppercase mb-1">
+                      <i class="bi bi-calculator-fill"></i> Promedio y Variación
+                    </div>
+                    <div class="fs-4 fw-bold text-light">
+                      ${{ comparacionPrecios.precioPromedio | number:'1.2-2' }}
+                    </div>
+                    <div class="small mt-1">
+                      Variación en el periodo:
+                      <strong [ngClass]="comparacionPrecios.variacionTotalMonto >= 0 ? 'text-warning' : 'text-success'">
+                        {{ comparacionPrecios.variacionTotalMonto >= 0 ? '+' : '' }}${{ comparacionPrecios.variacionTotalMonto | number:'1.2-2' }}
+                        ({{ comparacionPrecios.variacionTotalPorcentaje }}%)
+                      </strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <h6 class="fw-bold text-light small text-uppercase mb-2">
+                <i class="bi bi-table"></i> Evolución de Precios — {{ comparacionPrecios.productoSeleccionado }}
+              </h6>
+              <div class="table-responsive">
+                <table class="table table-dark table-bordered table-hover table-sm align-middle mb-0 small">
+                  <thead>
+                    <tr class="text-secondary">
+                      <th>#</th>
+                      <th>Fecha</th>
+                      <th>Operación</th>
+                      <th>Proveedor / Cliente</th>
+                      <th>Cantidad</th>
+                      <th>Precio Unitario</th>
+                      <th>Diferencia ($)</th>
+                      <th>Variación (%)</th>
+                      <th>Referencia</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (item of comparacionPrecios.evolucionTabular; track item.id) {
+                      <tr [ngClass]="{ 'table-active': item.esMasBajo || item.esMasAlto }">
+                        <td>{{ item.orden }}</td>
+                        <td>{{ item.fecha | date:'dd/MM/yyyy' }}</td>
+                        <td><span class="badge bg-secondary">{{ item.origen }}</span></td>
+                        <td>{{ item.contraparte }}</td>
+                        <td>{{ item.cantidad }} {{ item.unidad_medida }}</td>
+                        <td class="fw-bold fs-6">${{ item.precio_unitario | number:'1.2-2' }}</td>
+                        <td>
+                          @if (item.orden === 1) {
+                            <span class="text-secondary">Precio inicial</span>
+                          } @else {
+                            <span [ngClass]="item.diferenciaAnteriorMonto > 0 ? 'text-danger' : item.diferenciaAnteriorMonto < 0 ? 'text-success' : 'text-secondary'">
+                              {{ item.diferenciaAnteriorMonto > 0 ? '+' : '' }}${{ item.diferenciaAnteriorMonto | number:'1.2-2' }}
+                            </span>
+                          }
+                        </td>
+                        <td>
+                          @if (item.orden === 1) {
+                            <span class="text-secondary">0.00%</span>
+                          } @else {
+                            <span [ngClass]="item.variacionAnteriorPorcentaje > 0 ? 'text-danger' : item.variacionAnteriorPorcentaje < 0 ? 'text-success' : 'text-secondary'">
+                              {{ item.variacionAnteriorPorcentaje > 0 ? '+' : '' }}{{ item.variacionAnteriorPorcentaje }}%
+                            </span>
+                          }
+                        </td>
+                        <td>
+                          @if (item.esMasBajo) {
+                            <span class="badge bg-success"><i class="bi bi-star-fill"></i> Más Bajo</span>
+                          }
+                          @if (item.esMasAlto) {
+                            <span class="badge bg-danger ms-1"><i class="bi bi-arrow-up"></i> Más Alto</span>
+                          }
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            } @else {
+              <div class="alert alert-secondary bg-dark text-light border-secondary text-center py-4 m-0">
+                No existen registros de precios para el producto y periodo seleccionados.
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ===================================================================== -->
+  <!-- 8. MÓDULO DE GESTIÓN DE USUARIOS Y PERMISOS                           -->
+  <!-- ===================================================================== -->
+  @if (moduloActual === 'USUARIOS' && esAdmin) {
+    <div class="flex-grow-1 overflow-y-auto p-4">
+      <div class="container-fluid">
+        <div class="row g-4">
+
+          <!-- Alta de Usuario -->
+          <div class="col-lg-5">
+            <div class="card bg-black text-light border-secondary">
+              <div class="card-header border-secondary">
+                <h6 class="m-0 fw-bold text-success">
+                  <i class="bi bi-person-plus-fill"></i> Registrar Nuevo Usuario
+                </h6>
+              </div>
+              <div class="card-body">
+
+                @if (camposFaltantesUsuario.length > 0) {
+                  <div class="alert alert-danger py-2 px-3 small mb-3">
+                    <div class="fw-bold mb-1">
+                      <i class="bi bi-exclamation-triangle-fill"></i> Por favor completa los siguientes campos obligatorios:
+                    </div>
+                    <ul class="mb-0 ps-3">
+                      @for (campo of camposFaltantesUsuario; track campo) {
+                        <li>{{ campo }}</li>
+                      }
+                    </ul>
+                  </div>
+                }
+
+                <div class="mb-3">
+                  <label class="form-label small text-secondary mb-1">Nombre Completo *</label>
+                  <input
+                    type="text"
+                    [(ngModel)]="nuevoUsuario.nombre_completo"
+                    [ngClass]="{ 'is-invalid border-danger': camposFaltantesUsuario.includes('Nombre Completo') }"
+                    placeholder="Ej. Carlos Mendoza"
+                    class="form-control form-control-sm bg-dark text-light border-secondary">
+                </div>
+
+                <div class="row g-2 mb-3">
+                  <div class="col-6">
+                    <label class="form-label small text-secondary mb-1">Nombre de Usuario *</label>
+                    <input
+                      type="text"
+                      [(ngModel)]="nuevoUsuario.username"
+                      [ngClass]="{ 'is-invalid border-danger': camposFaltantesUsuario.includes('Nombre de Usuario') }"
+                      placeholder="Ej. carlos"
+                      class="form-control form-control-sm bg-dark text-light border-secondary">
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label small text-secondary mb-1">Contraseña *</label>
+                    <input
+                      type="password"
+                      [(ngModel)]="nuevoUsuario.password"
+                      [ngClass]="{ 'is-invalid border-danger': camposFaltantesUsuario.includes('Contraseña') }"
+                      placeholder="Contraseña de acceso"
+                      class="form-control form-control-sm bg-dark text-light border-secondary">
+                  </div>
+                </div>
+
+                <div class="row g-2 mb-3">
+                  <div class="col-6">
+                    <label class="form-label small text-secondary mb-1">Rol en el Sistema *</label>
+                    <select
+                      [(ngModel)]="nuevoUsuario.rol"
+                      [ngClass]="{ 'is-invalid border-danger': camposFaltantesUsuario.includes('Rol de Usuario') }"
+                      class="form-select form-select-sm bg-dark text-light border-secondary">
+                      <option value="">-- Seleccionar Rol --</option>
+                      <option value="TRABAJADOR">Trabajador (Riego y Actividades)</option>
+                      <option value="ADMINISTRADOR">Administrador (Acceso Completo)</option>
+                    </select>
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label small text-secondary mb-1">Teléfono</label>
+                    <input
+                      type="text"
+                      [(ngModel)]="nuevoUsuario.telefono"
+                      placeholder="614-000-0000"
+                      class="form-control form-control-sm bg-dark text-light border-secondary">
+                  </div>
+                </div>
+
+                <button (click)="registrarNuevoUsuario()" class="btn btn-success btn-sm w-100 fw-bold">
+                  <i class="bi bi-person-check-fill"></i> Guardar Usuario
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lista de Usuarios -->
+          <div class="col-lg-7">
+            <div class="card bg-black text-light border-secondary">
+              <div class="card-header border-secondary">
+                <h6 class="m-0 fw-bold text-light">Usuarios Registrados</h6>
+              </div>
+              <div class="card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-dark table-hover table-sm align-middle mb-0 small">
+                    <thead>
+                      <tr class="text-secondary">
+                        <th class="ps-3">Nombre</th>
+                        <th>Usuario</th>
+                        <th>Rol Asignado</th>
+                        <th>Permisos de Acceso</th>
+                        <th class="pe-3 text-end">Sesión</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (u of usuarios; track u.id) {
+                        <tr>
+                          <td class="ps-3 fw-semibold">{{ u.nombre_completo }}</td>
+                          <td><code>{{ u.username }}</code></td>
+                          <td>
+                            <span class="badge" [ngClass]="u.rol === 'ADMINISTRADOR' ? 'bg-primary' : 'bg-info text-dark'">
+                              {{ u.rol }}
+                            </span>
+                          </td>
+                          <td>
+                            @if (u.rol === 'ADMINISTRADOR') {
+                              <span class="text-success">Acceso a todos los módulos del sistema</span>
+                            } @else {
+                              <span class="text-info">Mapa de Riego y Registro de Actividades</span>
+                            }
+                          </td>
+                          <td class="pe-3 text-end">
+                            <button
+                              type="button"
+                              class="btn btn-outline-light btn-sm py-0"
+                              [disabled]="usuarioActual.id === u.id"
+                              (click)="cambiarUsuarioRapido(u.id)">
+                              {{ usuarioActual.id === u.id ? 'Activa' : 'Cambiar a ' + u.username }}
+                            </button>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ===================================================================== -->
+  <!-- MODALES DEL SISTEMA                                                   -->
+  <!-- ===================================================================== -->
+
+  <!-- Modal: Calcular Ruta de Riego -->
+  @if (modalRiegoVisible) {
+    <div class="modal d-block" style="background-color: rgba(0,0,0,0.75); z-index: 1055;">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark text-light border-secondary">
+          <div class="modal-header border-secondary py-2">
+            <h6 class="modal-title fw-bold text-success">
+              <i class="bi bi-droplet-half"></i> Calcular Ruta de Riego
+            </h6>
+            <button type="button" class="btn-close btn-close-white" (click)="modalRiegoVisible = false"></button>
+          </div>
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label small text-secondary mb-1">Pozo de Origen</label>
+              <select [(ngModel)]="pozoSeleccionadoId" class="form-select form-select-sm bg-black text-light border-secondary">
+                @for (p of pozos; track p.id) {
+                  <option [value]="p.id">{{ p.codigoEtiqueta }} ({{ p.estadoOperativo }})</option>
+                }
+              </select>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small text-secondary mb-1">Sector o Destino de Riego</label>
+              <select [(ngModel)]="sectorSeleccionadoId" class="form-select form-select-sm bg-black text-light border-secondary">
+                @for (s of sectores; track s.id) {
+                  <option [value]="s.id">{{ s.codigoEtiqueta }} ({{ s.estadoOperativo }})</option>
+                }
+              </select>
+            </div>
+          </div>
+          <div class="modal-footer border-secondary py-2">
+            <button type="button" class="btn btn-outline-secondary btn-sm" (click)="modalRiegoVisible = false">Cancelar</button>
+            <button type="button" class="btn btn-success btn-sm fw-bold" (click)="confirmarRuta()">
+              <i class="bi bi-signpost-split"></i> Mostrar Llaves a Abrir
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Modal: Propiedades de Elemento del Mapa (Llave, Pozo, Sector) -->
+  @if (nodoSeleccionadoModal) {
+    <div class="modal d-block" style="background-color: rgba(0,0,0,0.75); z-index: 1055;">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark text-light border-secondary shadow-lg">
+          <div class="modal-header border-secondary py-2">
+            <h6 class="modal-title fw-bold text-warning">
+              <i class="bi bi-sliders"></i> {{ nodoSeleccionadoModal.codigoEtiqueta }}
+            </h6>
+            <button type="button" class="btn-close btn-close-white" (click)="cerrarModalNodo()"></button>
+          </div>
+          <div class="modal-body">
+
+            @if (nodoSeleccionadoModal.tipo === 'VALVULA') {
+              <div class="p-3 rounded bg-black border border-secondary mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="small fw-bold text-light">Estado de la Llave:</span>
+                  <span
+                    class="badge fs-6"
+                    [ngClass]="nodoSeleccionadoModal.estadoValvula === 'ABIERTA' ? 'bg-success' : 'bg-warning text-dark'">
+                    {{ nodoSeleccionadoModal.estadoValvula || 'CERRADA' }}
+                  </span>
+                </div>
+                <div class="mb-2">
+                  <input
+                    type="text"
+                    [(ngModel)]="motivoCambioValvula"
+                    placeholder="Observación opcional (ej. Inicio de turno de riego)..."
+                    class="form-control form-control-sm bg-dark text-light border-secondary">
+                </div>
+                <div class="d-flex gap-2">
+                  <button
+                    type="button"
+                    class="btn btn-success btn-sm w-50 fw-bold"
+                    [disabled]="nodoSeleccionadoModal.estadoValvula === 'ABIERTA'"
+                    (click)="cambiarAperturaValvula(nodoSeleccionadoModal, 'ABIERTA', motivoCambioValvula)">
+                    <i class="bi bi-unlock-fill"></i> Abrir Llave
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-warning btn-sm w-50 fw-bold text-dark"
+                    [disabled]="(nodoSeleccionadoModal.estadoValvula || 'CERRADA') === 'CERRADA'"
+                    (click)="cambiarAperturaValvula(nodoSeleccionadoModal, 'CERRADA', motivoCambioValvula)">
+                    <i class="bi bi-lock-fill"></i> Cerrar Llave
+                  </button>
+                </div>
+              </div>
+            }
+
+            @if (esAdmin) {
+              <div class="p-3 rounded bg-black border border-secondary">
+                <h6 class="small fw-bold text-info text-uppercase mb-2">Propiedades del Elemento</h6>
+                <div class="mb-2">
+                  <label class="form-label small text-secondary mb-1">Nombre / Código</label>
+                  <input type="text" [(ngModel)]="nodoSeleccionadoModal.codigoEtiqueta" class="form-control form-control-sm bg-dark text-light border-secondary">
+                </div>
+                <div class="mb-2">
+                  <label class="form-label small text-secondary mb-1">Estado Físico</label>
+                  <select [(ngModel)]="nodoSeleccionadoModal.estadoOperativo" class="form-select form-select-sm bg-dark text-light border-secondary">
+                    <option value="OPERATIVO">Operativo (En funcionamiento)</option>
+                    <option value="AVERIADO_BLOQUEADO">Averiado / Fuera de servicio</option>
+                  </select>
+                </div>
+                <div class="row g-2 mb-3">
+                  <div class="col-6">
+                    <label class="form-label small text-secondary mb-1">Ubicación X (%)</label>
+                    <input type="number" [(ngModel)]="nodoSeleccionadoModal.posXPorcentaje" (change)="draw()" min="0" max="100" class="form-control form-control-sm bg-dark text-light border-secondary">
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label small text-secondary mb-1">Ubicación Y (%)</label>
+                    <input type="number" [(ngModel)]="nodoSeleccionadoModal.posYPorcentaje" (change)="draw()" min="0" max="100" class="form-control form-control-sm bg-dark text-light border-secondary">
+                  </div>
+                </div>
+
+                @if (!confirmandoEliminarNodo) {
+                  <div class="d-flex justify-content-between">
+                    <button type="button" class="btn btn-outline-danger btn-sm" (click)="confirmandoEliminarNodo = true">
+                      <i class="bi bi-trash-fill"></i> Eliminar del Mapa
+                    </button>
+                    <button type="button" class="btn btn-info btn-sm text-dark fw-bold" (click)="guardarCambiosNodoModal()">
+                      Guardar Cambios
+                    </button>
+                  </div>
+                } @else {
+                  <div class="alert alert-danger p-2 mb-0 small">
+                    <div class="fw-bold mb-2">
+                      ¿Confirmas que deseas eliminar "{{ nodoSeleccionadoModal.codigoEtiqueta }}" y sus conexiones?
+                    </div>
+                    <div class="d-flex gap-2">
+                      <button type="button" class="btn btn-secondary btn-sm w-50" (click)="confirmandoEliminarNodo = false">Cancelar</button>
+                      <button type="button" class="btn btn-danger btn-sm w-50 fw-bold" (click)="confirmarEliminacionNodo()">Sí, Eliminar</button>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Modal: Opciones de Tubería -->
+  @if (tuberiaSeleccionada && esAdmin) {
+    <div class="modal d-block" style="background-color: rgba(0,0,0,0.75); z-index: 1055;">
+      <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content bg-dark text-light border-secondary shadow-lg">
+          <div class="modal-header border-secondary py-2">
+            <h6 class="modal-title fw-bold small text-info">
+              <i class="bi bi-gear-fill"></i> Opciones de Tubería
+            </h6>
+            <button type="button" class="btn-close btn-close-white" (click)="cerrarModalTuberia()"></button>
+          </div>
+          <div class="modal-body text-center p-3">
+            <p class="small mb-3">
+              Estado:
+              <span class="badge" [ngClass]="tuberiaSeleccionada.operativa ? 'bg-success' : 'bg-danger'">
+                {{ tuberiaSeleccionada.operativa ? 'OPERATIVA' : 'AVERIADA / CERRADA' }}
+              </span>
+            </p>
+
+            @if (!confirmandoEliminarTuberia) {
+              <div class="d-grid gap-2">
+                <button
+                  class="btn btn-sm"
+                  [ngClass]="tuberiaSeleccionada.operativa ? 'btn-outline-danger' : 'btn-outline-success'"
+                  (click)="toggleEstadoTuberia()">
+                  <i class="bi" [ngClass]="tuberiaSeleccionada.operativa ? 'bi-slash-circle' : 'bi-check-circle'"></i>
+                  {{ tuberiaSeleccionada.operativa ? 'Marcar como Averiada' : 'Marcar como Operativa' }}
+                </button>
+
+                <button class="btn btn-sm btn-outline-warning" (click)="limpiarVerticesTuberia()">
+                  <i class="bi bi-arrow-counterclockwise"></i> Enderezar Tubería
+                </button>
+
+                <button class="btn btn-sm btn-danger" (click)="confirmandoEliminarTuberia = true">
+                  <i class="bi bi-trash"></i> Eliminar Tubería
+                </button>
+              </div>
+            } @else {
+              <div class="alert alert-danger p-2 mb-0 small text-start">
+                <div class="fw-bold mb-2">¿Confirmas que deseas eliminar esta tubería del mapa?</div>
+                <div class="d-flex gap-2">
+                  <button type="button" class="btn btn-secondary btn-sm w-50" (click)="confirmandoEliminarTuberia = false">Cancelar</button>
+                  <button type="button" class="btn btn-danger btn-sm w-50 fw-bold" (click)="eliminarTuberiaSeleccionada()">Eliminar</button>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Modal: Detalles y Notas de Compra / Venta -->
+  @if (transaccionDetalleModal) {
+    <div class="modal d-block" style="background-color: rgba(0,0,0,0.75); z-index: 1055;">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark text-light border-secondary">
+          <div class="modal-header border-secondary py-2">
+            <h6 class="modal-title fw-bold text-info">
+              <i class="bi bi-file-earmark-text-fill"></i>
+              Detalles de {{ tipoDetalleModal === 'COMPRA' ? 'Compra' : 'Venta' }}
+            </h6>
+            <button type="button" class="btn-close btn-close-white" (click)="transaccionDetalleModal = null"></button>
+          </div>
+          <div class="modal-body small">
+            <div class="p-3 rounded bg-black border border-secondary mb-3">
+              <div class="row g-2">
+                <div class="col-6">
+                  <span class="text-secondary">Concepto / Producto:</span>
+                  <div class="fw-bold">{{ transaccionDetalleModal.producto_concepto || transaccionDetalleModal.producto }}</div>
+                </div>
+                <div class="col-6">
+                  <span class="text-secondary">{{ tipoDetalleModal === 'COMPRA' ? 'Proveedor:' : 'Cliente:' }}</span>
+                  <div class="fw-bold">{{ transaccionDetalleModal.proveedor_acreedor || transaccionDetalleModal.cliente }}</div>
+                </div>
+                <div class="col-4 mt-2">
+                  <span class="text-secondary">Importe Total:</span>
+                  <div class="fw-bold">${{ transaccionDetalleModal.monto_total | number:'1.2-2' }}</div>
+                </div>
+                <div class="col-4 mt-2">
+                  <span class="text-secondary">{{ tipoDetalleModal === 'COMPRA' ? 'Pagado:' : 'Cobrado:' }}</span>
+                  <div class="fw-bold text-success">${{ (transaccionDetalleModal.monto_pagado ?? transaccionDetalleModal.monto_cobrado) | number:'1.2-2' }}</div>
+                </div>
+                <div class="col-4 mt-2">
+                  <span class="text-secondary">Saldo Pendiente:</span>
+                  <div class="fw-bold text-danger">${{ transaccionDetalleModal.saldo_pendiente | number:'1.2-2' }}</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-3 rounded bg-black border border-info">
+              <div class="fw-bold text-info mb-2">
+                <i class="bi bi-journal-bookmark-fill"></i> Notas y Observaciones:
+              </div>
+
+              @if (!transaccionDetalleModal.anotacion) {
+                <div class="alert alert-secondary bg-dark text-warning border-secondary py-2 px-3 mb-2">
+                  No existen observaciones asociadas a esta transacción.
+                </div>
+              } @else {
+                <div class="p-2 rounded bg-dark border border-secondary mb-2 text-light">
+                  {{ transaccionDetalleModal.anotacion }}
+                </div>
+              }
+
+              <label class="form-label text-secondary mb-1">Editar o agregar observación:</label>
+              <textarea
+                [(ngModel)]="notaEditandoTexto"
+                rows="3"
+                placeholder="Escribe aquí las especificaciones de la operación..."
+                class="form-control form-control-sm bg-dark text-light border-secondary mb-2"></textarea>
+
+              <button (click)="guardarNotaTransaccionModal()" class="btn btn-info btn-sm text-dark fw-bold w-100">
+                <i class="bi bi-save"></i> Guardar Nota
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Modal: Registrar Abono o Pago -->
+  @if (modalAbonoVisible && itemParaAbono) {
+    <div class="modal d-block" style="background-color: rgba(0,0,0,0.75); z-index: 1055;">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark text-light border-secondary">
+          <div class="modal-header border-secondary py-2">
+            <h6 class="modal-title fw-bold text-warning">
+              <i class="bi bi-cash-coin"></i>
+              Registrar {{ tipoAbonoModal === 'VENTA' ? 'Pago de Cliente' : 'Abono a Proveedor' }}
+            </h6>
+            <button type="button" class="btn-close btn-close-white" (click)="modalAbonoVisible = false"></button>
+          </div>
+          <div class="modal-body small">
+            <div class="p-2 rounded bg-black border border-secondary mb-3">
+              <div><strong>Operación:</strong> {{ itemParaAbono.producto || itemParaAbono.producto_concepto }}</div>
+              <div><strong>{{ tipoAbonoModal === 'VENTA' ? 'Cliente' : 'Proveedor' }}:</strong> {{ itemParaAbono.cliente || itemParaAbono.proveedor_acreedor }}</div>
+              <div><strong>Saldo Pendiente:</strong> <span class="text-warning fw-bold">${{ itemParaAbono.saldo_pendiente | number:'1.2-2' }}</span></div>
+            </div>
+
+            <div class="mb-2">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <label class="form-label text-secondary m-0">Monto a Registrar ($) *</label>
+                <button
+                  type="button"
+                  class="btn btn-outline-success btn-sm py-0"
+                  (click)="montoAbonoInput = itemParaAbono.saldo_pendiente">
+                  Liquidar Total (${{ itemParaAbono.saldo_pendiente | number:'1.2-2' }})
+                </button>
+              </div>
+              <input
+                type="number"
+                [(ngModel)]="montoAbonoInput"
+                min="1"
+                [max]="itemParaAbono.saldo_pendiente"
+                class="form-control form-control-sm bg-black text-light border-secondary fw-bold">
+            </div>
+
+            <div class="mb-2">
+              <label class="form-label text-secondary mb-1">Método de Pago</label>
+              <select [(ngModel)]="metodoPagoAbonoInput" class="form-select form-select-sm bg-black text-light border-secondary">
+                <option value="EFECTIVO">Efectivo</option>
+                <option value="TRANSFERENCIA">Transferencia Bancaria</option>
+                <option value="CHEQUE">Cheque</option>
+              </select>
+            </div>
+
+            <div class="mb-2">
+              <label class="form-label text-secondary mb-1">Observación</label>
+              <input type="text" [(ngModel)]="notaAbonoInput" placeholder="Opcional..." class="form-control form-control-sm bg-black text-light border-secondary">
+            </div>
+          </div>
+          <div class="modal-footer border-secondary py-2">
+            <button type="button" class="btn btn-outline-secondary btn-sm" (click)="modalAbonoVisible = false">Cancelar</button>
+            <button type="button" class="btn btn-success btn-sm fw-bold" (click)="confirmarRegistroAbono()">
+              Confirmar Pago
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Modal: Centro de Notificaciones -->
+  @if (mostrarModalNotificaciones && esAdmin) {
+    <div class="modal d-block" style="background-color: rgba(0,0,0,0.75); z-index: 1055;">
+      <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content bg-dark text-light border-secondary">
+          <div class="modal-header border-secondary py-2 d-flex justify-content-between align-items-center">
+            <h6 class="modal-title fw-bold text-info">
+              <i class="bi bi-bell-fill"></i> Avisos y Notificaciones
+            </h6>
+            <div class="d-flex gap-2 align-items-center">
+              <button type="button" class="btn btn-outline-info btn-sm py-0" (click)="marcarTodasLeidas()">
+                Marcar todas como leídas
+              </button>
+              <button type="button" class="btn-close btn-close-white" (click)="mostrarModalNotificaciones = false"></button>
+            </div>
+          </div>
+          <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+            <div class="d-flex flex-column gap-2">
+              @for (n of notificaciones; track n.id) {
+                <div
+                  class="p-3 rounded border small d-flex justify-content-between align-items-start gap-3"
+                  [ngClass]="n.leida ? 'bg-black border-secondary text-secondary' : 'bg-black border-info text-light'">
+                  <div>
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                      <span
+                        class="badge"
+                        [ngClass]="n.tipo === 'CAMBIO_LLAVE' ? 'bg-warning text-dark' : n.tipo === 'DEUDA_CLIENTE' ? 'bg-danger' : 'bg-info text-dark'">
+                        {{ n.tipo === 'CAMBIO_LLAVE' ? 'Riego / Llaves' : n.tipo === 'DEUDA_CLIENTE' ? 'Cuenta por Cobrar' : 'Reporte Diario' }}
+                      </span>
+                      <strong>{{ n.titulo }}</strong>
+                      <small class="text-secondary">{{ n.fecha_hora | date:'dd/MM/yyyy HH:mm' }}</small>
+                    </div>
+                    <div>{{ n.mensaje }}</div>
+                    @if (n.tipo === 'DEUDA_CLIENTE' && n.datos_extra) {
+                      <div class="mt-1 text-warning">
+                        Cliente: <strong>{{ n.datos_extra.cliente }}</strong> |
+                        Ventas pendientes: <strong>{{ n.datos_extra.numero_adeudos }}</strong> |
+                        Total por cobrar: <strong>${{ n.datos_extra.importe_pendiente | number:'1.2-2' }}</strong>
+                      </div>
+                    }
+                  </div>
+                  @if (!n.leida) {
+                    <button type="button" class="btn btn-outline-secondary btn-sm shrink-0" (click)="marcarLeida(n)">
+                      Entendido
+                    </button>
+                  }
+                </div>
+              } @empty {
+                <div class="text-center text-secondary py-4">No tienes notificaciones pendientes.</div>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Modal: Iniciar Sesión -->
+  @if (mostrarModalLogin) {
+    <div class="modal d-block" style="background-color: rgba(0,0,0,0.8); z-index: 1060;">
+      <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content bg-dark text-light border-secondary">
+          <div class="modal-header border-secondary py-2">
+            <h6 class="modal-title fw-bold text-success">
+              <i class="bi bi-shield-lock-fill"></i> Cambiar de Usuario
+            </h6>
+            <button type="button" class="btn-close btn-close-white" (click)="mostrarModalLogin = false"></button>
+          </div>
+          <div class="modal-body small">
+            @if (errorLogin) {
+              <div class="alert alert-danger py-1 px-2 mb-2">{{ errorLogin }}</div>
+            }
+            <div class="mb-2">
+              <label class="form-label text-secondary mb-1">Usuario</label>
+              <input type="text" [(ngModel)]="loginForm.username" placeholder="admin / juan" class="form-control form-control-sm bg-black text-light border-secondary">
+            </div>
+            <div class="mb-3">
+              <label class="form-label text-secondary mb-1">Contraseña</label>
+              <input type="password" [(ngModel)]="loginForm.password" placeholder="123" (keyup.enter)="ejecutarLogin()" class="form-control form-control-sm bg-black text-light border-secondary">
+            </div>
+            <button (click)="ejecutarLogin()" class="btn btn-success btn-sm w-100 fw-bold">Ingresar</button>
+            <div class="text-secondary mt-2" style="font-size: 0.72rem;">
+              Accesos rápidos:<br>
+              • Administrador: <code>admin</code> / <code>123</code><br>
+              • Trabajador: <code>juan</code> / <code>123</code>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+</div>
