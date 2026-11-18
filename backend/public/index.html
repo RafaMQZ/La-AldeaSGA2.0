@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SGA La Aldea - Panel Web</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 flex flex-col h-screen overflow-hidden">
+
+  <!-- Barra de Herramientas -->
+  <header class="bg-slate-800 border-b border-slate-700 px-4 py-3 flex flex-wrap items-center justify-between gap-3 shrink-0">
+    <div class="flex items-center gap-2">
+      <span class="text-2xl">🌾</span>
+      <h1 class="font-bold text-lg tracking-wide text-emerald-400">SGA La Aldea</h1>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2 text-xs md:text-sm">
+      <button id="btnRecargar" class="bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded-lg border border-slate-600 transition">
+        🔄 Recargar Red
+      </button>
+      <button id="btnPedirAgua" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-4 py-1.5 rounded-lg shadow transition">
+        🚀 Pedir Agua
+      </button>
+    </div>
+  </header>
+
+  <!-- Contenedor del Mapa -->
+  <main class="flex-1 flex flex-col md:flex-row overflow-hidden relative">
+    
+    <div id="canvasContainer" class="flex-1 relative bg-slate-950 flex items-center justify-center overflow-hidden">
+      <canvas id="mapCanvas" class="w-full h-full cursor-grab active:cursor-grabbing block"></canvas>
+      <div id="loadingOverlay" class="absolute inset-0 bg-slate-950/80 flex items-center justify-center text-slate-300 font-medium">
+        Cargando mapa y red hidráulica...
+      </div>
+    </div>
+
+    <!-- Panel Lateral de Maniobra -->
+    <aside id="panelInstrucciones" class="w-full md:w-80 bg-slate-800/95 border-t md:border-t-0 md:border-l border-slate-700 p-4 overflow-y-auto max-h-64 md:max-h-full shrink-0 hidden flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between pb-3 border-b border-slate-700">
+          <h2 class="font-bold text-emerald-400 text-sm uppercase tracking-wider">Instrucciones de Válvulas</h2>
+          <button id="btnCerrarPanel" class="text-slate-400 hover:text-white text-lg font-bold">&times;</button>
+        </div>
+        <div id="contenidoInstrucciones" class="mt-3 space-y-3 text-sm"></div>
+      </div>
+      <button id="btnLimpiarRuta" class="mt-4 w-full bg-slate-700 hover:bg-slate-600 py-2 rounded-lg text-xs font-semibold">
+        Limpiar Ruta Activa
+      </button>
+    </aside>
+  </main>
+
+  <!-- Modal Selector de Riego -->
+  <div id="modalRiego" class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 hidden z-50">
+    <div class="bg-slate-800 border border-slate-700 rounded-xl max-w-md w-full p-5 space-y-4">
+      <h3 class="text-lg font-bold text-white flex items-center gap-2">
+        <span>💧</span> Configurar Flujo de Riego
+      </h3>
+      <div>
+        <label class="block text-xs font-medium text-slate-400 mb-1">Pozo de Origen</label>
+        <select id="selectPozo" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-emerald-500"></select>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-400 mb-1">Sector de Destino</label>
+        <select id="selectSector" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-emerald-500"></select>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="btnCancelarRiego" class="px-4 py-2 text-sm text-slate-400 hover:text-white">Cancelar</button>
+        <button id="btnConfirmarRiego" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold px-4 py-2 rounded-lg">Trazar Ruta</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const container = document.getElementById('canvasContainer');
+    const canvas = document.getElementById('mapCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let nodos = [];
+    let tuberias = [];
+    let caminoActivoIds = new Set();
+
+    let bgImage = new Image();
+    let baseWidth = 0;
+    let baseHeight = 0;
+
+    let scale = 1;
+    let panX = 0;
+    let panY = 0;
+    let isDragging = false;
+    let startX = 0;
+    let startY = 0;
+
+    function resizeCanvas() {
+      const rect = container.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+        ajustarVistaInicial();
+      }
+    }
+
+    function ajustarVistaInicial() {
+      if (!canvas.width || !canvas.height) return;
+
+      if (bgImage.naturalWidth && bgImage.naturalHeight) {
+        const factorEscala = Math.max(
+          canvas.width / bgImage.naturalWidth,
+          canvas.height / bgImage.naturalHeight
+        );
+        baseWidth = bgImage.naturalWidth * factorEscala;
+        baseHeight = bgImage.naturalHeight * factorEscala;
+      } else {
+        baseWidth = canvas.width;
+        baseHeight = canvas.height;
+      }
+
+      panX = (canvas.width - baseWidth) / 2;
+      panY = (canvas.height - baseHeight) / 2;
+      scale = 1;
+
+      limitarDesplazamiento();
+      draw();
+    }
+
+    function limitarDesplazamiento() {
+      if (!canvas.width || !canvas.height || !baseWidth || !baseHeight) return;
+
+      const currentW = baseWidth * scale;
+      const currentH = baseHeight * scale;
+
+      const minX = canvas.width - currentW;
+      const maxX = 0;
+      panX = currentW <= canvas.width ? (canvas.width - currentW) / 2 : Math.min(Math.max(panX, minX), maxX);
+
+      const minY = canvas.height - currentH;
+      const maxY = 0;
+      panY = currentH <= canvas.height ? (canvas.height - currentH) / 2 : Math.min(Math.max(panY, minY), maxY);
+    }
+
+    async function cargarRed() {
+      try {
+        const res = await fetch('/api/agua/obtener-red');
+        const data = await res.json();
+        nodos = data.nodos || [];
+        tuberias = data.tuberias || [];
+        document.getElementById('loadingOverlay').classList.add('hidden');
+        draw();
+      } catch (err) {
+        console.error(err);
+        document.getElementById('loadingOverlay').innerText = 'Error al cargar datos del servidor';
+      }
+    }
+
+    function draw() {
+      if (!canvas.width || !canvas.height) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.save();
+      ctx.translate(panX, panY);
+      ctx.scale(scale, scale);
+
+      // 1. Imagen satelital
+      if (bgImage.complete && bgImage.naturalWidth !== 0) {
+        ctx.drawImage(bgImage, 0, 0, baseWidth, baseHeight);
+      } else {
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, baseWidth, baseHeight);
+      }
+
+      const mapaNodos = Object.fromEntries(nodos.map(n => [n.id, n]));
+
+      // 2. Tuberías
+      for (const tubo of tuberias) {
+        const na = mapaNodos[tubo.nodoAId];
+        const nb = mapaNodos[tubo.nodoBId];
+        if (na && nb) {
+          const x1 = (na.posXPorcentaje / 100) * baseWidth;
+          const y1 = (na.posYPorcentaje / 100) * baseHeight;
+          const x2 = (nb.posXPorcentaje / 100) * baseWidth;
+          const y2 = (nb.posYPorcentaje / 100) * baseHeight;
+
+          const isActive = caminoActivoIds.has(na.id) && caminoActivoIds.has(nb.id);
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.strokeStyle = isActive ? '#00E676' : '#38bdf8';
+          ctx.lineWidth = isActive ? 6 : 3;
+          ctx.stroke();
+        }
+      }
+
+      // 3. Nodos
+      for (const nodo of nodos) {
+        const cx = (nodo.posXPorcentaje / 100) * baseWidth;
+        const cy = (nodo.posYPorcentaje / 100) * baseHeight;
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+
+        if (nodo.estadoOperativo === 'AVERIADO_BLOQUEADO') ctx.fillStyle = '#ef4444';
+        else if (nodo.tipo === 'POZO') ctx.fillStyle = '#2563eb';
+        else if (nodo.tipo === 'VALVULA') ctx.fillStyle = '#f97316';
+        else ctx.fillStyle = '#22c55e';
+
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.shadowColor = 'black';
+        ctx.shadowBlur = 4;
+        ctx.fillText(nodo.codigoEtiqueta, cx + 12, cy + 4);
+        ctx.shadowBlur = 0;
+      }
+
+      ctx.restore();
+    }
+
+    // Eventos Mouse / Zoom
+    canvas.addEventListener('mousedown', e => {
+      isDragging = true;
+      startX = e.clientX - panX;
+      startY = e.clientY - panY;
+    });
+
+    window.addEventListener('mousemove', e => {
+      if (!isDragging) return;
+      panX = e.clientX - startX;
+      panY = e.clientY - startY;
+      limitarDesplazamiento();
+      draw();
+    });
+
+    window.addEventListener('mouseup', () => isDragging = false);
+
+    canvas.addEventListener('wheel', e => {
+      e.preventDefault();
+      const rect = canvas.getBoundingClientRect();
+      const mouseX = e.clientX - rect.left;
+      const mouseY = e.clientY - rect.top;
+
+      const prevScale = scale;
+      const zoomFactor = e.deltaY < 0 ? 1.15 : 0.85;
+      scale = Math.min(Math.max(1.0, scale * zoomFactor), 6.0);
+
+      const factorReal = scale / prevScale;
+      panX = mouseX - (mouseX - panX) * factorReal;
+      panY = mouseY - (mouseY - panY) * factorReal;
+
+      limitarDesplazamiento();
+      draw();
+    }, { passive: false });
+
+    // Eventos Táctiles
+    let lastTouchDist = 0;
+    canvas.addEventListener('touchstart', e => {
+      if (e.touches.length === 1) {
+        isDragging = true;
+        startX = e.touches[0].clientX - panX;
+        startY = e.touches[0].clientY - panY;
+      } else if (e.touches.length === 2) {
+        isDragging = false;
+        lastTouchDist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+      }
+    });
+
+    canvas.addEventListener('touchmove', e => {
+      e.preventDefault();
+      if (e.touches.length === 1 && isDragging) {
+        panX = e.touches[0].clientX - startX;
+        panY = e.touches[0].clientY - startY;
+        limitarDesplazamiento();
+        draw();
+      } else if (e.touches.length === 2) {
+        const dist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        if (lastTouchDist > 0) {
+          const factor = dist / lastTouchDist;
+          scale = Math.min(Math.max(1.0, scale * factor), 6.0);
+          limitarDesplazamiento();
+          draw();
+        }
+        lastTouchDist = dist;
+      }
+    }, { passive: false });
+
+    canvas.addEventListener('touchend', () => {
+      isDragging = false;
+      lastTouchDist = 0;
+    });
+
+    // Rutas y Riego
+    document.getElementById('btnPedirAgua').addEventListener('click', () => {
+      const pozos = nodos.filter(n => n.tipo === 'POZO');
+      const sectores = nodos.filter(n => n.tipo === 'SECTOR_RIEGO');
+
+      if (!pozos.length || !sectores.length) {
+        alert('Se requieren pozos y sectores registrados');
+        return;
+      }
+
+      const selectP = document.getElementById('selectPozo');
+      const selectS = document.getElementById('selectSector');
+      selectP.innerHTML = pozos.map(p => `<option value="${p.id}">${p.codigoEtiqueta}</option>`).join('');
+      selectS.innerHTML = sectores.map(s => `<option value="${s.id}">${s.codigoEtiqueta}</option>`).join('');
+
+      document.getElementById('modalRiego').classList.remove('hidden');
+    });
+
+    document.getElementById('btnCancelarRiego').addEventListener('click', () => {
+      document.getElementById('modalRiego').classList.add('hidden');
+    });
+
+    document.getElementById('btnConfirmarRiego').addEventListener('click', () => {
+      const pId = document.getElementById('selectPozo').value;
+      const sId = document.getElementById('selectSector').value;
+      document.getElementById('modalRiego').classList.add('hidden');
+      calcularRuta(pId, sId);
+    });
+
+    function calcularRuta(origenId, destinoId) {
+      const adj = {};
+      nodos.forEach(n => adj[n.id] = []);
+      tuberias.forEach(t => {
+        if (t.operativa) {
+          adj[t.nodoAId]?.push(t.nodoBId);
+          adj[t.nodoBId]?.push(t.nodoAId);
+        }
+      });
+
+      const queue = [origenId];
+      const visited = new Set([origenId]);
+      const prev = {};
+      let found = false;
+
+      while (queue.length > 0) {
+        const curr = queue.shift();
+        if (curr === destinoId) { found = true; break; }
+        for (const v of adj[curr] || []) {
+          if (!visited.has(v)) {
+            visited.add(v);
+            prev[v] = curr;
+            queue.push(v);
+          }
+        }
+      }
+
+      if (!found) {
+        alert('No existe camino continuo conectado hacia ese sector');
+        return;
+      }
+
+      const path = [];
+      let c = destinoId;
+      while (c) { path.unshift(c); c = prev[c]; }
+
+      caminoActivoIds = new Set(path);
+      draw();
+
+      const mapaNodos = Object.fromEntries(nodos.map(n => [n.id, n]));
+      const abrir = path.map(id => mapaNodos[id]).filter(n => n && n.tipo === 'VALVULA');
+      
+      const cerrar = [];
+      path.forEach(id => {
+        (adj[id] || []).forEach(vId => {
+          if (!caminoActivoIds.has(vId) && mapaNodos[vId]?.tipo === 'VALVULA') {
+            if (!cerrar.some(x => x.id === vId)) cerrar.push(mapaNodos[vId]);
+          }
+        });
+      });
+
+      mostrarPanel(abrir, cerrar);
+    }
+
+    function mostrarPanel(abrir, cerrar) {
+      const containerInst = document.getElementById('contenidoInstrucciones');
+      containerInst.innerHTML = `
+        <div class="p-3 bg-emerald-950/40 border border-emerald-800 rounded-lg">
+          <p class="text-xs font-bold text-emerald-400 mb-1">🟢 VÁLVULAS A ABRIR:</p>
+          <ul class="list-disc list-inside text-xs text-emerald-200">
+            ${abrir.length ? abrir.map(v => `<li>${v.codigoEtiqueta}</li>`).join('') : '<li>Ninguna intermedia</li>'}
+          </ul>
+        </div>
+        <div class="p-3 bg-rose-950/40 border border-rose-800 rounded-lg">
+          <p class="text-xs font-bold text-rose-400 mb-1">🔴 VÁLVULAS A CERRAR (Laterales):</p>
+          <ul class="list-disc list-inside text-xs text-rose-200">
+            ${cerrar.length ? cerrar.map(v => `<li>${v.codigoEtiqueta}</li>`).join('') : '<li>Ninguna</li>'}
+          </ul>
+        </div>
+      `;
+      document.getElementById('panelInstrucciones').classList.remove('hidden');
+      document.getElementById('panelInstrucciones').classList.add('flex');
+    }
+
+    document.getElementById('btnCerrarPanel').addEventListener('click', () => {
+      document.getElementById('panelInstrucciones').classList.add('hidden');
+      document.getElementById('panelInstrucciones').classList.remove('flex');
+    });
+
+    document.getElementById('btnLimpiarRuta').addEventListener('click', () => {
+      caminoActivoIds.clear();
+      draw();
+      document.getElementById('panelInstrucciones').classList.add('hidden');
+      document.getElementById('panelInstrucciones').classList.remove('flex');
+    });
+
+    document.getElementById('btnRecargar').addEventListener('click', cargarRed);
+    window.addEventListener('resize', resizeCanvas);
+
+    // Inicialización al cargar la ventana
+    window.addEventListener('load', () => {
+      bgImage.onload = () => {
+        resizeCanvas();
+        cargarRed();
+      };
+      bgImage.src = 'fototierras.jpg';
+
+      // Disparador de seguridad si la imagen tarda o ya estaba lista
+      setTimeout(() => {
+        resizeCanvas();
+        cargarRed();
+      }, 200);
+    });
+  </script>
+</body>
+</html>
