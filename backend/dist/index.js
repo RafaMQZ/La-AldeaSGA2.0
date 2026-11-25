@@ -7,6 +7,9 @@ const express_1 = __importDefault(require("express"));
 const cors_1 = __importDefault(require("cors"));
 const dotenv_1 = __importDefault(require("dotenv"));
 const path_1 = __importDefault(require("path"));
+const db_1 = require("./config/db");
+const store_1 = require("./config/store");
+const postgresSync_1 = require("./services/postgresSync");
 const mainController_1 = require("./controllers/mainController");
 dotenv_1.default.config();
 const app = (0, express_1.default)();
@@ -57,14 +60,60 @@ app.post('/api/parcelas/:id/notas', mainController_1.agregarNotaParcela);
 app.get('/api/notificaciones', mainController_1.listarNotificaciones);
 app.patch('/api/notificaciones/:id/leer', mainController_1.marcarNotificacionLeida);
 app.post('/api/notificaciones/leer-todas', mainController_1.marcarTodasNotificacionesLeidas);
-// --- Health Check ---
+// --- Health Check y Estado de Base de Datos ---
 app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok', rancho: 'La Aldea', timestamp: new Date() });
 });
-app.listen(PORT, () => {
+app.get('/api/db-status', async (_req, res) => {
+    const resultado = await (0, db_1.probarConexionDB)();
+    if (resultado.ok) {
+        res.json({ status: 'ok', conectado: true, mensaje: resultado.mensaje, detalles: resultado.detalles });
+    }
+    else {
+        res.status(500).json({ status: 'error', conectado: false, error: resultado.mensaje, detalles: resultado.detalles });
+    }
+});
+app.post('/api/db/sincronizar', async (_req, res) => {
+    try {
+        await (0, postgresSync_1.sincronizarEstadoAPostgres)(store_1.store.getState());
+        res.json({ status: 'ok', mensaje: 'Datos sincronizados exitosamente con PostgreSQL.' });
+    }
+    catch (error) {
+        res.status(500).json({ status: 'error', error: error.message });
+    }
+});
+app.listen(PORT, async () => {
     console.log(`=========================================`);
     console.log(`  SGA La Aldea - Backend Activo`);
     console.log(`  URL: http://localhost:${PORT}`);
+    console.log(`-----------------------------------------`);
+    const dbStatus = await (0, db_1.probarConexionDB)();
+    if (dbStatus.ok) {
+        console.log(`   Base de Datos: CONECTADA (${process.env.DB_NAME || 'sga_la_aldea'})`);
+        console.log(`     ${dbStatus.mensaje}`);
+        // 1. Inicializar tablas si no existen
+        const esquemaOk = await (0, postgresSync_1.inicializarEsquemaPostgres)();
+        if (esquemaOk) {
+            // 2. Cargar datos existentes desde PostgreSQL o volcar los iniciales
+            const datosPostgres = await (0, postgresSync_1.cargarEstadoDesdePostgres)();
+            if (datosPostgres && Object.keys(datosPostgres).length > 0) {
+                store_1.store.actualizarDesdePostgres(datosPostgres);
+                console.log(`   Se sincronizaron los datos desde PostgreSQL hacia la memoria.`);
+            }
+            else {
+                console.log(`  Base de datos vacía o recién inicializada: volcando datos a PostgreSQL...`);
+                await (0, postgresSync_1.sincronizarEstadoAPostgres)(store_1.store.getState());
+                console.log(`   Datos volcados exitosamente en las tablas de PostgreSQL.`);
+            }
+        }
+    }
+    else {
+        console.log(`  Base de Datos: NO CONECTADA`);
+        console.log(`     Error: ${dbStatus.mensaje}`);
+        if (dbStatus.detalles?.sugerencia) {
+            console.log(` Sugerencia: ${dbStatus.detalles.sugerencia}`);
+        }
+    }
     console.log(`=========================================`);
 });
 //# sourceMappingURL=index.js.map

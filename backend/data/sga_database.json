@@ -8,7 +8,7 @@
       "rol": "ADMINISTRADOR",
       "telefono": "614-100-2000",
       "activo": true,
-      "fecha_creacion": "2026-01-10T08:00:00.000Z"
+      "fecha_creacion": "2026-01-10T14:00:00.000Z"
     },
     {
       "id": "usr-trab-01",
@@ -18,7 +18,7 @@
       "rol": "TRABAJADOR",
       "telefono": "614-555-0192",
       "activo": true,
-      "fecha_creacion": "2026-01-15T09:00:00.000Z"
+      "fecha_creacion": "2026-01-15T15:00:00.000Z"
     },
     {
       "id": "usr-trab-02",
@@ -28,7 +28,27 @@
       "rol": "TRABAJADOR",
       "telefono": "614-555-0344",
       "activo": true,
-      "fecha_creacion": "2026-02-01T08:30:00.000Z"
+      "fecha_creacion": "2026-02-01T14:30:00.000Z"
+    },
+    {
+      "id": "usr-4c036247",
+      "nombre_completo": "Alfredo Chinchillas Duardo",
+      "username": "Alfredo Admin",
+      "password": "admin123",
+      "rol": "ADMINISTRADOR",
+      "telefono": "4493448788",
+      "activo": true,
+      "fecha_creacion": "2026-11-22T07:46:31.222Z"
+    },
+    {
+      "id": "usr-de020b14",
+      "nombre_completo": "Camila Jaasiel Mendoza",
+      "username": "Cami",
+      "password": "cami",
+      "rol": "TRABAJADOR",
+      "telefono": "1111111111",
+      "activo": true,
+      "fecha_creacion": "2026-11-22T07:51:52.171Z"
     }
   ],
   "nodos": [
@@ -213,66 +233,6 @@
   ],
   "historial_riego": [
     {
-      "id": "hr-4ffba2cb",
-      "nodo_id": "val-5",
-      "codigo_etiqueta": "VAL-Acceso-Este",
-      "estado_anterior": "ABIERTA",
-      "estado_nuevo": "CERRADA",
-      "usuario_id": "usr-admin-01",
-      "usuario_nombre": "Rafael Administrador General",
-      "fecha_hora": "2026-11-17T18:28:50.109Z",
-      "sincronizado_offline": false,
-      "motivo": "Cierre manual en mapa"
-    },
-    {
-      "id": "hr-ba4f8c17",
-      "nodo_id": "val-5",
-      "codigo_etiqueta": "VAL-Acceso-Este",
-      "estado_anterior": "CERRADA",
-      "estado_nuevo": "ABIERTA",
-      "usuario_id": "usr-admin-01",
-      "usuario_nombre": "Rafael Administrador General",
-      "fecha_hora": "2026-11-17T18:28:49.405Z",
-      "sincronizado_offline": false,
-      "motivo": "Apertura manual en mapa"
-    },
-    {
-      "id": "hr-155f39b7",
-      "nodo_id": "val-5",
-      "codigo_etiqueta": "VAL-Acceso-Este",
-      "estado_anterior": "ABIERTA",
-      "estado_nuevo": "CERRADA",
-      "usuario_id": "usr-admin-01",
-      "usuario_nombre": "Rafael Administrador General",
-      "fecha_hora": "2026-11-17T18:28:47.352Z",
-      "sincronizado_offline": false,
-      "motivo": "Cierre manual en mapa"
-    },
-    {
-      "id": "hr-68b02c17",
-      "nodo_id": "val-5",
-      "codigo_etiqueta": "VAL-Acceso-Este",
-      "estado_anterior": "CERRADA",
-      "estado_nuevo": "ABIERTA",
-      "usuario_id": "usr-admin-01",
-      "usuario_nombre": "Rafael Administrador General",
-      "fecha_hora": "2026-11-17T18:28:45.924Z",
-      "sincronizado_offline": false,
-      "motivo": "Apertura manual en mapa"
-    },
-    {
-      "id": "hr-e50b20bd",
-      "nodo_id": "val-4",
-      "codigo_etiqueta": "VAL-Derivacion-Sur",
-      "estado_anterior": "CERRADA",
-      "estado_nuevo": "ABIERTA",
-      "usuario_id": "usr-admin-01",
-      "usuario_nombre": "Rafael Administrador General",
-      "fecha_hora": "2026-11-17T18:28:32.776Z",
-      "sincronizado_offline": false,
-      "motivo": "Apertura manual en mapa"
-    },
-    {
       "id": "hr-01",
       "nodo_id": "val-1",
       "codigo_etiqueta": "VAL-Principal-A",
@@ -280,7 +240,7 @@
       "estado_nuevo": "ABIERTA",
       "usuario_id": "usr-trab-01",
       "usuario_nombre": "Juan Pérez (Riego y Campo)",
-      "fecha_hora": "2026-11-17T07:30:00",
+      "fecha_hora": "2026-11-17T13:30:00.000Z",
       "sincronizado_offline": false,
       "motivo": "Apertura para riego matutino en Sector Norte"
     },
@@ -292,9 +252,69 @@
       "estado_nuevo": "CERRADA",
       "usuario_id": "usr-trab-01",
       "usuario_nombre": "Juan Pérez (Riego y Campo)",
-      "fecha_hora": "2026-11-17T11:15:00",
+      "fecha_hora": "2026-11-17T17:15:00.000Z",
       "sincronizado_offline": false,
       "motivo": "Cierre tras completar turno de riego"
+    },
+    {
+      "id": "hr-e50b20bd",
+      "nodo_id": "val-4",
+      "codigo_etiqueta": "VAL-Derivacion-Sur",
+      "estado_anterior": "CERRADA",
+      "estado_nuevo": "ABIERTA",
+      "usuario_id": "usr-admin-01",
+      "usuario_nombre": "Rafael Administrador General",
+      "fecha_hora": "2026-11-18T00:28:32.776Z",
+      "sincronizado_offline": false,
+      "motivo": "Apertura manual en mapa"
+    },
+    {
+      "id": "hr-68b02c17",
+      "nodo_id": "val-5",
+      "codigo_etiqueta": "VAL-Acceso-Este",
+      "estado_anterior": "CERRADA",
+      "estado_nuevo": "ABIERTA",
+      "usuario_id": "usr-admin-01",
+      "usuario_nombre": "Rafael Administrador General",
+      "fecha_hora": "2026-11-18T00:28:45.924Z",
+      "sincronizado_offline": false,
+      "motivo": "Apertura manual en mapa"
+    },
+    {
+      "id": "hr-155f39b7",
+      "nodo_id": "val-5",
+      "codigo_etiqueta": "VAL-Acceso-Este",
+      "estado_anterior": "ABIERTA",
+      "estado_nuevo": "CERRADA",
+      "usuario_id": "usr-admin-01",
+      "usuario_nombre": "Rafael Administrador General",
+      "fecha_hora": "2026-11-18T00:28:47.352Z",
+      "sincronizado_offline": false,
+      "motivo": "Cierre manual en mapa"
+    },
+    {
+      "id": "hr-ba4f8c17",
+      "nodo_id": "val-5",
+      "codigo_etiqueta": "VAL-Acceso-Este",
+      "estado_anterior": "CERRADA",
+      "estado_nuevo": "ABIERTA",
+      "usuario_id": "usr-admin-01",
+      "usuario_nombre": "Rafael Administrador General",
+      "fecha_hora": "2026-11-18T00:28:49.405Z",
+      "sincronizado_offline": false,
+      "motivo": "Apertura manual en mapa"
+    },
+    {
+      "id": "hr-4ffba2cb",
+      "nodo_id": "val-5",
+      "codigo_etiqueta": "VAL-Acceso-Este",
+      "estado_anterior": "ABIERTA",
+      "estado_nuevo": "CERRADA",
+      "usuario_id": "usr-admin-01",
+      "usuario_nombre": "Rafael Administrador General",
+      "fecha_hora": "2026-11-18T00:28:50.109Z",
+      "sincronizado_offline": false,
+      "motivo": "Cierre manual en mapa"
     }
   ],
   "parcelas": [
@@ -390,15 +410,7 @@
       "id": "np-01",
       "parcela_id": "parc-01",
       "contenido": "Se realizó nivelación láser previo a la siembra de Alfalfa y limpieza de regaderas laterales.",
-      "fecha_registro": "2026-04-02T09:15:00",
-      "usuario_id": "usr-admin-01",
-      "usuario_nombre": "Rafael Administrador General"
-    },
-    {
-      "id": "np-02",
-      "parcela_id": "parc-01",
-      "contenido": "Aplicación de fertilizante fosforado post-corte y revisión de humedad a 40 cm de profundidad.",
-      "fecha_registro": "2026-11-17T08:40:00",
+      "fecha_registro": "2026-04-02T15:15:00.000Z",
       "usuario_id": "usr-admin-01",
       "usuario_nombre": "Rafael Administrador General"
     },
@@ -406,7 +418,15 @@
       "id": "np-03",
       "parcela_id": "parc-02",
       "contenido": "Poda sanitaria de ramas bajas y tercera aplicación foliar de sulfato de zinc en nogales.",
-      "fecha_registro": "2026-08-19T10:30:00",
+      "fecha_registro": "2026-08-19T16:30:00.000Z",
+      "usuario_id": "usr-admin-01",
+      "usuario_nombre": "Rafael Administrador General"
+    },
+    {
+      "id": "np-02",
+      "parcela_id": "parc-01",
+      "contenido": "Aplicación de fertilizante fosforado post-corte y revisión de humedad a 40 cm de profundidad.",
+      "fecha_registro": "2026-11-17T14:40:00.000Z",
       "usuario_id": "usr-admin-01",
       "usuario_nombre": "Rafael Administrador General"
     }
@@ -414,7 +434,7 @@
   "compras": [
     {
       "id": "comp-01",
-      "fecha_operacion": "2026-03-10T10:00:00",
+      "fecha_operacion": "2026-03-10T16:00:00.000Z",
       "categoria_id": 1,
       "categoria_nombre": "Fertilizantes e Insumos",
       "producto_concepto": "Fertilizante Urea 46%",
@@ -435,7 +455,7 @@
     },
     {
       "id": "comp-02",
-      "fecha_operacion": "2026-07-18T11:30:00",
+      "fecha_operacion": "2026-07-18T17:30:00.000Z",
       "categoria_id": 1,
       "categoria_nombre": "Fertilizantes e Insumos",
       "producto_concepto": "Fertilizante Urea 46%",
@@ -456,7 +476,7 @@
     },
     {
       "id": "comp-03",
-      "fecha_operacion": "2026-11-17T09:15:00",
+      "fecha_operacion": "2026-11-17T15:15:00.000Z",
       "categoria_id": 1,
       "categoria_nombre": "Fertilizantes e Insumos",
       "producto_concepto": "Fertilizante Urea 46%",
@@ -477,7 +497,7 @@
     },
     {
       "id": "comp-04",
-      "fecha_operacion": "2026-11-17T10:45:00",
+      "fecha_operacion": "2026-11-17T16:45:00.000Z",
       "categoria_id": 2,
       "categoria_nombre": "Mantenimiento Hidráulico",
       "producto_concepto": "Válvulas de Compuerta 6 Pulgadas y Empaques",
@@ -500,7 +520,7 @@
   "ventas": [
     {
       "id": "ven-01",
-      "fecha_operacion": "2026-04-20T12:00:00",
+      "fecha_operacion": "2026-04-20T18:00:00.000Z",
       "producto": "Alfalfa Achicalada (Paca)",
       "parcela_origen_id": "parc-01",
       "tipo_metrica": "UNIDADES",
@@ -519,7 +539,7 @@
     },
     {
       "id": "ven-02",
-      "fecha_operacion": "2026-08-12T14:20:00",
+      "fecha_operacion": "2026-08-12T20:20:00.000Z",
       "producto": "Alfalfa Achicalada (Paca)",
       "parcela_origen_id": "parc-01",
       "tipo_metrica": "UNIDADES",
@@ -538,7 +558,7 @@
     },
     {
       "id": "ven-03",
-      "fecha_operacion": "2026-11-17T11:10:00",
+      "fecha_operacion": "2026-11-17T17:10:00.000Z",
       "producto": "Alfalfa Achicalada (Paca)",
       "parcela_origen_id": "parc-01",
       "tipo_metrica": "UNIDADES",
@@ -557,7 +577,7 @@
     },
     {
       "id": "ven-04",
-      "fecha_operacion": "2026-11-17T13:05:00",
+      "fecha_operacion": "2026-11-17T19:05:00.000Z",
       "producto": "Nuez Pecana Seleccionada",
       "parcela_origen_id": "parc-02",
       "tipo_metrica": "PESO",
@@ -578,7 +598,7 @@
   "abonos": [
     {
       "id": "abo-01",
-      "fecha_abono": "2026-11-17T12:30:00",
+      "fecha_abono": "2026-11-17T18:30:00.000Z",
       "tipo_flujo": "INGRESO_VENTA",
       "egreso_id": null,
       "venta_id": "ven-02",
@@ -591,6 +611,20 @@
   ],
   "actividades": [
     {
+      "id": "act-local-330ab077",
+      "tipo_actividad": "OTRA",
+      "descripcion": "Lavar New Holland v2",
+      "parcela_id": null,
+      "parcela_nombre": "Área General del Rancho",
+      "trabajador_id": "usr-admin-01",
+      "trabajador_nombre": "Rafael Administrador General",
+      "fecha": "2026-11-21",
+      "hora": "20:13",
+      "fecha_hora": "2026-11-21T20:13:00",
+      "creada_offline": false,
+      "estado_sincronizacion": "SINCRONIZADA"
+    },
+    {
       "id": "act-01",
       "tipo_actividad": "RIEGO",
       "descripcion": "Apertura de conducción principal y riego por compuertas en tabla 1 y 2 de Alfalfa.",
@@ -600,7 +634,7 @@
       "trabajador_nombre": "Juan Pérez (Riego y Campo)",
       "fecha": "2026-11-17",
       "hora": "07:30",
-      "fecha_hora": "2026-11-17T07:30:00",
+      "fecha_hora": "2026-11-17T13:30:00.000Z",
       "creada_offline": false,
       "estado_sincronizacion": "SINCRONIZADA"
     },
@@ -614,7 +648,7 @@
       "trabajador_nombre": "Miguel Hernández (Operador Agrícola)",
       "fecha": "2026-11-17",
       "hora": "09:45",
-      "fecha_hora": "2026-11-17T09:45:00",
+      "fecha_hora": "2026-11-17T15:45:00.000Z",
       "creada_offline": false,
       "estado_sincronizacion": "SINCRONIZADA"
     },
@@ -628,7 +662,7 @@
       "trabajador_nombre": "Juan Pérez (Riego y Campo)",
       "fecha": "2026-11-17",
       "hora": "11:20",
-      "fecha_hora": "2026-11-17T11:20:00",
+      "fecha_hora": "2026-11-17T17:20:00.000Z",
       "creada_offline": true,
       "estado_sincronizacion": "SINCRONIZADA"
     }
@@ -639,20 +673,20 @@
       "tipo": "CAMBIO_LLAVE",
       "titulo": "Cambio en apertura de llave: VAL-Acceso-Este → CERRADA",
       "mensaje": "Rafael Administrador General cambió el estado de la llave \"VAL-Acceso-Este\" de ABIERTA a CERRADA.",
-      "fecha_hora": "2026-11-17T18:28:50.111Z",
+      "fecha_hora": "2026-11-18T00:28:50.111Z",
       "leida": true,
       "referencia_id": "val-5",
       "datos_extra": {
         "id": "hr-4ffba2cb",
+        "motivo": "Cierre manual en mapa",
         "nodo_id": "val-5",
+        "fecha_hora": "2026-11-17T18:28:50.109Z",
+        "usuario_id": "usr-admin-01",
+        "estado_nuevo": "CERRADA",
+        "usuario_nombre": "Rafael Administrador General",
         "codigo_etiqueta": "VAL-Acceso-Este",
         "estado_anterior": "ABIERTA",
-        "estado_nuevo": "CERRADA",
-        "usuario_id": "usr-admin-01",
-        "usuario_nombre": "Rafael Administrador General",
-        "fecha_hora": "2026-11-17T18:28:50.109Z",
-        "sincronizado_offline": false,
-        "motivo": "Cierre manual en mapa"
+        "sincronizado_offline": false
       }
     },
     {
@@ -660,20 +694,20 @@
       "tipo": "CAMBIO_LLAVE",
       "titulo": "Cambio en apertura de llave: VAL-Acceso-Este → ABIERTA",
       "mensaje": "Rafael Administrador General cambió el estado de la llave \"VAL-Acceso-Este\" de CERRADA a ABIERTA.",
-      "fecha_hora": "2026-11-17T18:28:49.407Z",
+      "fecha_hora": "2026-11-18T00:28:49.407Z",
       "leida": true,
       "referencia_id": "val-5",
       "datos_extra": {
         "id": "hr-ba4f8c17",
+        "motivo": "Apertura manual en mapa",
         "nodo_id": "val-5",
+        "fecha_hora": "2026-11-17T18:28:49.405Z",
+        "usuario_id": "usr-admin-01",
+        "estado_nuevo": "ABIERTA",
+        "usuario_nombre": "Rafael Administrador General",
         "codigo_etiqueta": "VAL-Acceso-Este",
         "estado_anterior": "CERRADA",
-        "estado_nuevo": "ABIERTA",
-        "usuario_id": "usr-admin-01",
-        "usuario_nombre": "Rafael Administrador General",
-        "fecha_hora": "2026-11-17T18:28:49.405Z",
-        "sincronizado_offline": false,
-        "motivo": "Apertura manual en mapa"
+        "sincronizado_offline": false
       }
     },
     {
@@ -681,20 +715,20 @@
       "tipo": "CAMBIO_LLAVE",
       "titulo": "Cambio en apertura de llave: VAL-Acceso-Este → CERRADA",
       "mensaje": "Rafael Administrador General cambió el estado de la llave \"VAL-Acceso-Este\" de ABIERTA a CERRADA.",
-      "fecha_hora": "2026-11-17T18:28:47.359Z",
+      "fecha_hora": "2026-11-18T00:28:47.359Z",
       "leida": true,
       "referencia_id": "val-5",
       "datos_extra": {
         "id": "hr-155f39b7",
+        "motivo": "Cierre manual en mapa",
         "nodo_id": "val-5",
+        "fecha_hora": "2026-11-17T18:28:47.352Z",
+        "usuario_id": "usr-admin-01",
+        "estado_nuevo": "CERRADA",
+        "usuario_nombre": "Rafael Administrador General",
         "codigo_etiqueta": "VAL-Acceso-Este",
         "estado_anterior": "ABIERTA",
-        "estado_nuevo": "CERRADA",
-        "usuario_id": "usr-admin-01",
-        "usuario_nombre": "Rafael Administrador General",
-        "fecha_hora": "2026-11-17T18:28:47.352Z",
-        "sincronizado_offline": false,
-        "motivo": "Cierre manual en mapa"
+        "sincronizado_offline": false
       }
     },
     {
@@ -702,20 +736,20 @@
       "tipo": "CAMBIO_LLAVE",
       "titulo": "Cambio en apertura de llave: VAL-Acceso-Este → ABIERTA",
       "mensaje": "Rafael Administrador General cambió el estado de la llave \"VAL-Acceso-Este\" de CERRADA a ABIERTA.",
-      "fecha_hora": "2026-11-17T18:28:45.942Z",
+      "fecha_hora": "2026-11-18T00:28:45.942Z",
       "leida": true,
       "referencia_id": "val-5",
       "datos_extra": {
         "id": "hr-68b02c17",
+        "motivo": "Apertura manual en mapa",
         "nodo_id": "val-5",
+        "fecha_hora": "2026-11-17T18:28:45.924Z",
+        "usuario_id": "usr-admin-01",
+        "estado_nuevo": "ABIERTA",
+        "usuario_nombre": "Rafael Administrador General",
         "codigo_etiqueta": "VAL-Acceso-Este",
         "estado_anterior": "CERRADA",
-        "estado_nuevo": "ABIERTA",
-        "usuario_id": "usr-admin-01",
-        "usuario_nombre": "Rafael Administrador General",
-        "fecha_hora": "2026-11-17T18:28:45.924Z",
-        "sincronizado_offline": false,
-        "motivo": "Apertura manual en mapa"
+        "sincronizado_offline": false
       }
     },
     {
@@ -723,51 +757,38 @@
       "tipo": "CAMBIO_LLAVE",
       "titulo": "Cambio en apertura de llave: VAL-Derivacion-Sur → ABIERTA",
       "mensaje": "Rafael Administrador General cambió el estado de la llave \"VAL-Derivacion-Sur\" de CERRADA a ABIERTA.",
-      "fecha_hora": "2026-11-17T18:28:32.781Z",
+      "fecha_hora": "2026-11-18T00:28:32.781Z",
       "leida": true,
       "referencia_id": "val-4",
       "datos_extra": {
         "id": "hr-e50b20bd",
+        "motivo": "Apertura manual en mapa",
         "nodo_id": "val-4",
+        "fecha_hora": "2026-11-17T18:28:32.776Z",
+        "usuario_id": "usr-admin-01",
+        "estado_nuevo": "ABIERTA",
+        "usuario_nombre": "Rafael Administrador General",
         "codigo_etiqueta": "VAL-Derivacion-Sur",
         "estado_anterior": "CERRADA",
-        "estado_nuevo": "ABIERTA",
-        "usuario_id": "usr-admin-01",
-        "usuario_nombre": "Rafael Administrador General",
-        "fecha_hora": "2026-11-17T18:28:32.776Z",
-        "sincronizado_offline": false,
-        "motivo": "Apertura manual en mapa"
+        "sincronizado_offline": false
       }
     },
     {
-      "id": "not-01",
-      "tipo": "CAMBIO_LLAVE",
-      "titulo": "Cambio en estado de llave: VAL-Principal-A",
-      "mensaje": "Juan Pérez (Riego y Campo) cambió la válvula VAL-Principal-A de ABIERTA a CERRADA.",
-      "fecha_hora": "2026-11-17T11:15:00",
+      "id": "not-04",
+      "tipo": "REPORTE_DIARIO",
+      "titulo": "Reporte Diario de Actividades Disponible (2026-11-17)",
+      "mensaje": "Se ha generado automáticamente el corte de actividades del día 2026-11-17 con 3 actividades registradas.",
+      "fecha_hora": "2026-11-18T00:00:00.000Z",
       "leida": true,
-      "referencia_id": "val-1"
-    },
-    {
-      "id": "not-02",
-      "tipo": "DEUDA_CLIENTE",
-      "titulo": "Cliente con adeudo: Forrajes y Ganadera Los Pinos (2 deudas)",
-      "mensaje": "El cliente Forrajes y Ganadera Los Pinos registra 2 ventas pendientes de pago por un importe pendiente total de $41,000.00.",
-      "fecha_hora": "2026-11-17T11:12:00",
-      "leida": true,
-      "referencia_id": "Forrajes y Ganadera Los Pinos",
-      "datos_extra": {
-        "cliente": "Forrajes y Ganadera Los Pinos",
-        "numero_adeudos": 2,
-        "importe_pendiente": 41000
-      }
+      "referencia_id": "2026-11-17",
+      "datos_extra": null
     },
     {
       "id": "not-03",
       "tipo": "DEUDA_CLIENTE",
       "titulo": "Cliente con adeudo: Comercializadora Nogalera del Norte (1 deuda)",
       "mensaje": "El cliente Comercializadora Nogalera del Norte registra 1 venta pendiente de pago por un importe pendiente total de $20,000.00.",
-      "fecha_hora": "2026-11-17T13:06:00",
+      "fecha_hora": "2026-11-17T19:06:00.000Z",
       "leida": true,
       "referencia_id": "Comercializadora Nogalera del Norte",
       "datos_extra": {
@@ -777,13 +798,28 @@
       }
     },
     {
-      "id": "not-04",
-      "tipo": "REPORTE_DIARIO",
-      "titulo": "Reporte Diario de Actividades Disponible (2026-11-17)",
-      "mensaje": "Se ha generado automáticamente el corte de actividades del día 2026-11-17 con 3 actividades registradas.",
-      "fecha_hora": "2026-11-17T18:00:00",
+      "id": "not-01",
+      "tipo": "CAMBIO_LLAVE",
+      "titulo": "Cambio en estado de llave: VAL-Principal-A",
+      "mensaje": "Juan Pérez (Riego y Campo) cambió la válvula VAL-Principal-A de ABIERTA a CERRADA.",
+      "fecha_hora": "2026-11-17T17:15:00.000Z",
       "leida": true,
-      "referencia_id": "2026-11-17"
+      "referencia_id": "val-1",
+      "datos_extra": null
+    },
+    {
+      "id": "not-02",
+      "tipo": "DEUDA_CLIENTE",
+      "titulo": "Cliente con adeudo: Forrajes y Ganadera Los Pinos (2 deudas)",
+      "mensaje": "El cliente Forrajes y Ganadera Los Pinos registra 2 ventas pendientes de pago por un importe pendiente total de $41,000.00.",
+      "fecha_hora": "2026-11-17T17:12:00.000Z",
+      "leida": true,
+      "referencia_id": "Forrajes y Ganadera Los Pinos",
+      "datos_extra": {
+        "cliente": "Forrajes y Ganadera Los Pinos",
+        "numero_adeudos": 2,
+        "importe_pendiente": 41000
+      }
     }
   ],
   "configuracion": {

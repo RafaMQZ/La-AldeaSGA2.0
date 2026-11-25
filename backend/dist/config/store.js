@@ -6,6 +6,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.store = void 0;
 const fs_1 = __importDefault(require("fs"));
 const path_1 = __importDefault(require("path"));
+const postgresSync_1 = require("../services/postgresSync");
 const DATA_DIR = path_1.default.join(__dirname, '../../data');
 const DATA_FILE = path_1.default.join(DATA_DIR, 'sga_database.json');
 function getTodayStr() {
@@ -535,9 +536,19 @@ class LocalStore {
     getState() {
         return this.state;
     }
+    actualizarDesdePostgres(datos) {
+        this.state = {
+            ...this.state,
+            ...datos
+        };
+        this.saveState(this.state);
+    }
     commit() {
         this.recalcularNotificacionesDeudas();
         this.saveState(this.state);
+        (0, postgresSync_1.sincronizarEstadoAPostgres)(this.state).catch(err => {
+            console.error('Error al sincronizar con PostgreSQL:', err.message);
+        });
     }
     /**
      * HU-7: Mantiene sincronizadas las notificaciones de clientes con 1 o más deudas pendientes
